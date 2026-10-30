@@ -27,6 +27,7 @@ html.recruiter-view {
 html.recruiter-view body { font-size: 1.15em; line-height: 1.7em; }
 
 header{
+    max-width: 100%;
     z-index: 1000;
     --space: 20px;
     width: 100vw;
@@ -576,6 +577,7 @@ body.modal-open {
 /* =========================================== */
 
 #social-holder {
+    max-width: 100%;
     display: flex;
     flex-flow: row;
     width: 100vw;
@@ -1023,3 +1025,6 @@ body.is-mobile {
         max-width: 100%;
     }
 }
+/* 100vw counts the scrollbar (and the 640px background video iframe pokes out
+   on phones), which gave the whole page a ~10px sideways wobble. Clip it. */
+html, body { overflow-x: clip; }

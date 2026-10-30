@@ -350,6 +350,18 @@
             border-color: #ff5555;
             color: #ff5555;
         }
+        /* BOT toggle — same chip styling, lit up while the autoplay bot has
+           the wheel. */
+        #bot-btn {
+            height: 34px;
+            padding: 0 12px;
+            font-size: 10px;
+        }
+        #bot-btn.on {
+            border-color: #c6ff33;
+            color: #c6ff33;
+            box-shadow: 4px 4px 0 #000, 0 0 10px rgba(198, 255, 51, 0.5);
+        }
         /* First-time discovery hint: bouncing arrows over the GAME MODES
            button, removed for good the first time it's actually opened. */
         #modes-hint {
@@ -1604,4 +1616,125 @@
         body.theme-light .modes-close {
             background: #2d6b1c;
             color: #f4f7e8;
+        }
+
+        /* ===============================================================
+           PHONE LAYOUT (portrait phones + landscape phones). Comes last so
+           it wins over the per-widget mobile tweaks above. Goal: keep the
+           middle of the screen for the game. Status lives in a thin strip
+           along the top-left, boards are behind a toggle, and the bottom
+           row is compact enough to clear the 2D/3D button.
+           =============================================================== */
+        #boards-btn { display: none; }
+        @media (max-width: 600px), (max-height: 500px) {
+            /* Top-left strip: hearts, then PvP + score chips under them. */
+            #hearts-hud { top: max(14px, env(safe-area-inset-top)); left: 14px; right: auto; gap: 5px; }
+            .heart { width: 26px; height: 26px; }
+            #topleft-hud {
+                top: calc(max(14px, env(safe-area-inset-top)) + 34px); left: 14px;
+                flex-direction: row; align-items: center; max-width: calc(100vw - 150px);
+            }
+            #server-status, #fps-counter { display: none; }
+            #pvp-btn { height: 28px; font-size: 8px; padding: 0 8px; }
+            #score-hud, #zscore-hud, #cscore-hud, #gscore-hud {
+                left: 14px; right: auto; height: 28px; font-size: 10px; padding: 0 8px 0 6px;
+            }
+            #score-hud  { top: calc(max(14px, env(safe-area-inset-top)) + 70px); }
+            #zscore-hud { top: calc(max(14px, env(safe-area-inset-top)) + 104px); }
+            #cscore-hud { top: calc(max(14px, env(safe-area-inset-top)) + 138px); }
+            #gscore-hud { top: calc(max(14px, env(safe-area-inset-top)) + 172px); }
+
+            /* Visitor chart is a desktop nicety; the leaderboard hides behind
+               the trophy button (under the minimap) and opens as a sheet. */
+            #stats-hud { display: none; }
+            #leaderboard-hud { display: none; }
+            body.show-boards #leaderboard-hud {
+                display: block; top: 168px; right: 14px; width: 170px;
+            }
+            #boards-btn {
+                display: flex;
+                position: fixed; top: 126px; right: 14px; z-index: 1500;
+                height: 34px; padding: 0 10px; font-size: 9px; gap: 6px;
+            }
+            body.show-boards #boards-btn { border-color: #ffd700; color: #ffd700; }
+
+            /* Bottom row: compact chips so gear/exit/modes/bot clear the 3D
+               button on a 360px-wide phone. */
+            #bottomleft-hud { left: 12px; gap: 6px; bottom: max(16px, env(safe-area-inset-bottom)); }
+            #extra-btns { gap: 6px; }
+            #gear-btn { width: 32px; height: 32px; }
+            #exit-btn, #modes-btn, #bot-btn { height: 32px; padding: 0 8px; font-size: 8px; }
+            #mode-toggle { right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); }
+            #action-btn { right: 12px; bottom: max(80px, calc(env(safe-area-inset-bottom) + 80px)); }
+            #tool-hud { right: 12px; bottom: max(156px, calc(env(safe-area-inset-bottom) + 156px)); }
+        }
+        /* Landscape phones are short: tuck the tool row left of the action
+           button instead of stacking it above. */
+        @media (max-height: 500px) {
+            #tool-hud { bottom: max(80px, calc(env(safe-area-inset-bottom) + 80px)); right: 92px; }
+            body.show-boards #leaderboard-hud { top: 126px; right: 120px; max-height: calc(100vh - 140px); overflow: hidden; }
+        }
+        body.subpage-open #boards-btn, body.modal-open #boards-btn,
+        body.game-over-open #boards-btn, body:not(.hud-ready) #boards-btn,
+        body.mode-doom #boards-btn,
+        body.show-boards.subpage-open #leaderboard-hud, body.show-boards.modal-open #leaderboard-hud,
+        body.show-boards.game-over-open #leaderboard-hud, body.show-boards.mode-doom #leaderboard-hud { display: none; }
+
+        /* ---- First-run coach (src/scenes/mainscene/coach.js) ----
+           Tip bubble floats over the player; the arrow bobs over the target,
+           or sits on the screen edge pointing toward it. Both are positioned
+           with transform from JS every frame, so they start at 0,0. */
+        #coach-tip {
+            position: fixed; left: 0; top: 0; z-index: 1550;
+            display: flex; align-items: center; gap: 10px;
+            max-width: min(78vw, 360px);
+            padding: 10px 12px;
+            font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1.5;
+            color: #10140a; background: #c6ff33;
+            border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+            pointer-events: auto;
+            will-change: transform;
+        }
+        #coach-tip::after {
+            content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -8px;
+            border: 8px solid transparent; border-top-color: #000; border-bottom: 0;
+        }
+        #coach-tip .coach-text { white-space: normal; }
+        #coach-tip.pop .coach-text { animation: coachPop 0.35s steps(4); display: inline-block; }
+        @keyframes coachPop { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+        #coach-tip .coach-skip {
+            flex: none;
+            font: inherit; font-size: 8px; color: #10140a;
+            background: transparent; border: 2px solid rgba(0,0,0,0.45);
+            padding: 4px 6px; cursor: pointer; opacity: 0.75;
+        }
+        #coach-tip .coach-skip:hover { opacity: 1; }
+        #coach-arrow {
+            position: fixed; left: 0; top: 0; z-index: 1549;
+            display: none; pointer-events: none; will-change: transform;
+        }
+        #coach-arrow span {
+            display: block;
+            font-size: 34px; line-height: 1; color: #ffe500;
+            text-shadow: 3px 3px 0 #000, 0 0 12px rgba(255, 229, 0, 0.8);
+            animation: coachBob 0.8s ease-in-out infinite;
+        }
+        #coach-arrow.edge span { animation-name: coachNudge; }
+        @keyframes coachBob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+        @keyframes coachNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+        /* In range of the computer: the CHOP button throbs so thumbs find it. */
+        #action-btn.coach-pulse { animation: coachPulse 0.9s ease-in-out infinite; }
+        @keyframes coachPulse {
+            0%, 100% { box-shadow: 4px 4px 0 #000, 0 0 0 0 rgba(198, 255, 51, 0.0); }
+            50%      { box-shadow: 4px 4px 0 #000, 0 0 0 10px rgba(198, 255, 51, 0.45); }
+        }
+        /* One hint at a time: the GAME MODES arrows wait until coaching ends. */
+        body.coaching #modes-hint { display: none; }
+        body.subpage-open #coach-tip, body.subpage-open #coach-arrow,
+        body.mode-doom #coach-tip, body.mode-doom #coach-arrow { display: none !important; }
+        @media (max-width: 600px), (max-height: 500px) {
+            #coach-tip { font-size: 9px; padding: 8px 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #coach-arrow span, #action-btn.coach-pulse, #coach-tip.pop .coach-text { animation: none; }
         }

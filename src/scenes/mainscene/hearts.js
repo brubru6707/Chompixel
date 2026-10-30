@@ -40,6 +40,11 @@ export default {
     _showGameOver() {
         if (this._gameOverEl) return;
         this._isGameOver = true; // freezes update() — see the check at its top
+        try {
+            if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+                window.CrazyGames.SDK.game.gameplayStop();
+            }
+        } catch (e) { console.warn('CrazyGames SDK gameplayStop failed:', e); }
         this.player.setVelocity(0, 0);
         // Dying with the settings/modes/tutorial popup open (e.g. a PvP hit
         // lands while you're mid-menu) would otherwise leave it open behind
@@ -180,7 +185,7 @@ export default {
         exit.setAttribute('aria-label', this.t('exitGameAria'));
         exit.addEventListener('click', () => {
             clearInterval(this._gameOverTimer);
-            window.location.reload();
+            this.exitGame();
         });
 
         // DOM order: EXIT first (left), then RESTART? (right).

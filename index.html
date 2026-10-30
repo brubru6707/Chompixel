@@ -1,89 +1,384 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Bruno Rodriguez-Mendez — Software Engineer Portfolio (Pixel Game)</title>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="description" content="Hey! Welcome to my portfolio — it's actually a game. Chop trees, go 3D, poke around my projects. Have fun!">
+    <!-- Embedded somewhere (itch.io's frame points at this URL) or asked for the
+         game directly (?play): skip the landing and go straight to the game. -->
+    <script>
+      if (window.self !== window.top || /[?&]play\b/.test(location.search)) {
+        location.replace('play.html');
+      }
+      document.documentElement.classList.add('js'); // enables scroll reveals (landing.js)
+    </script>
+    <title>Bruno Rodriguez-Mendez — Software Engineer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Bruno Rodriguez-Mendez — Computer Engineering at Brown. Co-founder of Bloom, hackathon winner (HackPrinceton, SteelHacks), chip designer, and builder of Chompixel, a multiplayer pixel game that doubles as this portfolio.">
     <meta name="author" content="Bruno Rodriguez-Mendez">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#1b1b2f">
+    <meta name="theme-color" content="#12121f">
+    <meta name="color-scheme" content="dark">
     <link rel="canonical" href="https://bruno-rodriguez-mendez.com/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bruno-rodriguez-mendez.com/">
-    <meta property="og:title" content="Bruno Rodriguez-Mendez — Software Engineer Portfolio">
+    <meta property="og:title" content="Bruno Rodriguez-Mendez — Software Engineer">
     <meta property="og:site_name" content="Bruno Rodriguez-Mendez">
-    <meta property="og:description" content="Hey! Welcome to my portfolio — it's actually a game. Chop trees, go 3D, poke around my projects. Have fun!">
+    <meta property="og:description" content="Computer Engineering @ Brown. From silicon to software, plus a multiplayer pixel game you can play as my portfolio.">
     <meta property="og:image" content="https://bruno-rodriguez-mendez.com/assets/subdomains/personal-website.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Bruno Rodriguez-Mendez — Software Engineer Portfolio">
-    <meta name="twitter:description" content="Hey! Welcome to my portfolio — it's actually a game. Chop trees, go 3D, poke around my projects. Have fun!">
+    <meta name="twitter:title" content="Bruno Rodriguez-Mendez — Software Engineer">
+    <meta name="twitter:description" content="Computer Engineering @ Brown. From silicon to software, plus a multiplayer pixel game you can play as my portfolio.">
     <meta name="twitter:image" content="https://bruno-rodriguez-mendez.com/assets/subdomains/personal-website.png">
     <link rel="icon" href="/assets/brubru.jpg" type="image/jpeg">
-    <!-- PostHog product analytics (free on the GitHub Student pack: posthog.com/students).
-         Paste your Project API key into POSTHOG_KEY below; until you do, this is inert
-         (no network calls). Autocapture gives pageviews, sources, and retention; custom
-         events like 'game_started' / 'switch_to_pixel' / 'subpage_open' build funnels. -->
+    <!-- PostHog — same project as the game (play.html). Landing events:
+         'landing_play_click', 'landing_resume_click', 'landing_project_click'. -->
     <script>
       !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
       var POSTHOG_KEY = 'phc_w4ZDizoXdsW4E223GmU64ooZrs8R6RMQH6wV6LpwMWFD'; // PostHog project 509521 (US)
       if (POSTHOG_KEY.indexOf('YOUR') === -1) {
         posthog.init(POSTHOG_KEY, { api_host: 'https://us.i.posthog.com', person_profiles: 'identified_only' });
       }
+      function track(name, props) {
+        if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props);
+      }
     </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
+      "@type": "Person",
       "name": "Bruno Rodriguez-Mendez",
       "url": "https://bruno-rodriguez-mendez.com/",
-      "author": {
-        "@type": "Person",
-        "name": "Bruno Rodriguez-Mendez",
-        "url": "https://bruno-rodriguez-mendez.com/",
-        "jobTitle": "Software Engineer",
-        "affiliation": { "@type": "CollegeOrUniversity", "name": "Brown University" },
-        "sameAs": [
-          "https://github.com/brubru6707",
-          "https://www.linkedin.com/in/bruno-rodriguez-mendez-18723725b/"
-        ]
-      }
+      "image": "https://bruno-rodriguez-mendez.com/assets/landing/bruno.webp",
+      "jobTitle": "Software Engineer",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "Brown University" },
+      "sameAs": [
+        "https://github.com/brubru6707",
+        "https://www.linkedin.com/in/bruno-rodriguez-mendez-18723725b/"
+      ]
     }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="prefetch" href="play.html">
+    <link rel="stylesheet" href="assets/css/landing.css">
 </head>
 <body>
-    <!-- Visitor gate: shown before entry unless a choice is already saved -->
-    <!-- Game loading overlay: shown while MainScene.preload() fetches its
-         spritesheets, hidden once the world HUD is built (hud-ready). -->
-    <div id="game-loading">
-        <div class="loading-inner">
-            <div class="loading-spinner" aria-hidden="true">
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <a class="skip-link" href="#work">Skip to projects</a>
+
+    <header class="topbar">
+        <a class="brand" href="#top" aria-label="Back to top">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Bruno R-M</span>
+        </a>
+        <nav class="topnav" aria-label="Sections">
+            <a href="#work">Work</a>
+            <a href="#experience">Experience</a>
+            <a href="#about">About</a>
+        </nav>
+        <div class="topbar-cta">
+            <a class="btn btn-ghost btn-sm" data-track="resume" href="https://docs.google.com/document/d/e/2PACX-1vTtgx6EtlFA9VhXyBtbY8kzJ2tJox4MD2sgHUWdA_iKLniR2K2Qv6JH1_AzwVOSxpfbOAKWPkxpMwE0/pub" target="_blank" rel="noopener">Résumé</a>
+            <a class="btn btn-primary btn-sm play-link" href="play.html">&#9654; Play</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- ===== Hero: everything a recruiter needs is on this first screen ===== -->
+        <section class="hero">
+            <canvas id="confetti" aria-hidden="true"></canvas>
+            <div class="hero-copy">
+                <div class="hero-id">
+                    <canvas id="avatar" width="128" height="128" role="img" aria-label="Photo of Bruno"
+                            title="Hover me"></canvas>
+                    <div>
+                        <p class="eyebrow"><span class="long">Computer Engineering</span><span class="short">CompE</span> @ Brown '29</p>
+                        <h1>Bruno<br><span class="rainbow">Rodriguez-Mendez</span><span class="caret" aria-hidden="true">_</span></h1>
+                    </div>
+                </div>
+                <p class="lede">
+                    I build from <b class="hl-cyan">silicon</b> to <b class="hl-pink">software</b>.
+                    I co-founded <b class="hl-lime">Bloom</b>, led <b class="hl-orange">narb.cc</b> to 1,000+ monthly
+                    users, and led the chip team whose ADC was picked for tapeout. I also win hackathons, sometimes solo.
+                </p>
+                <ul class="facts" aria-label="Quick facts">
+                    <li class="c-lime">Gates Scholar</li>
+                    <li class="c-orange">YC Startup School '26</li>
+                    <li class="c-cyan">Security+ · AWS</li>
+                    <li class="c-pink">Python · TS · C++ · PyTorch</li>
+                </ul>
+                <div class="hero-actions">
+                    <a class="btn btn-primary play-link" href="play.html">&#9654; Play my portfolio</a>
+                    <a class="btn btn-ghost" data-track="resume" href="https://docs.google.com/document/d/e/2PACX-1vTtgx6EtlFA9VhXyBtbY8kzJ2tJox4MD2sgHUWdA_iKLniR2K2Qv6JH1_AzwVOSxpfbOAKWPkxpMwE0/pub" target="_blank" rel="noopener">View résumé</a>
+                </div>
+                <div class="socials">
+                    <a href="https://github.com/brubru6707" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/bruno-rodriguez-mendez-18723725b/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.01Zm4.9 8.21V9.36c0-.22.02-.43.08-.59.18-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.84.7-2.16 1.2v.02h-.02l.02-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg>
+                        <span>LinkedIn</span>
+                    </a>
+                    <a href="https://devpost.com/brubrurodriguez456" target="_blank" rel="noopener" aria-label="Devpost">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 0 0 8l4 8h8l4-8-4-8H4Zm1.2 3.5h2.6c2.3 0 3.9 1.6 3.9 4.5s-1.6 4.5-3.9 4.5H5.2v-9Zm1.9 1.8v5.4h.7c1.3 0 2-.9 2-2.7s-.7-2.7-2-2.7h-.7Z"/></svg>
+                        <span>Devpost</span>
+                    </a>
+                </div>
             </div>
-            <div class="loading-label">LOADING&hellip;</div>
-            <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
-        </div>
+
+            <!-- The game, previewed: a muted gameplay loop framed like a pixel
+                 cabinet. Clicking anywhere on it launches play.html. -->
+            <a class="cabinet play-link" href="play.html" aria-label="Play Chompixel, my portfolio game">
+                <div class="cabinet-screen">
+                    <video class="cabinet-video" autoplay muted loop playsinline preload="metadata"
+                           poster="assets/landing/game-poster.webp" aria-hidden="true">
+                        <source src="assets/landing/game-loop.mp4" type="video/mp4">
+                    </video>
+                    <div class="scanlines" aria-hidden="true"></div>
+                    <div class="press-start" aria-hidden="true">&#9654; PRESS START</div>
+                </div>
+                <div class="cabinet-meta">
+                    <div>
+                        <div class="cabinet-title">CHOMPIXEL</div>
+                        <div class="cabinet-sub">This portfolio, as a multiplayer game. Chop the computer to open my site.</div>
+                    </div>
+                    <div class="live-pill" id="live-pill" hidden><i></i><span id="live-count"></span></div>
+                </div>
+                <ul class="cabinet-tags" aria-label="Built with">
+                    <li>Phaser</li><li>Raycaster 3D</li><li>WebSockets on EC2</li><li>Works on phones</li>
+                </ul>
+            </a>
+        </section>
+
+        <!-- ===== Stat strip ===== -->
+        <section class="stats reveal" aria-label="Highlights">
+            <div class="stat c-pink"><b data-count="4">4</b><span>hackathon awards</span></div>
+            <div class="stat c-lime"><b data-count="13.8" data-prefix="$" data-suffix="K" data-decimals="1">$13.8K</b><span>grants raised for Bloom</span></div>
+            <div class="stat c-orange"><b data-count="1000" data-suffix="+">1,000+</b><span>monthly users at narb.cc</span></div>
+            <div class="stat c-cyan"><b>5th<small>/30+</small></b><span>chip picked for tapeout</span></div>
+        </section>
+
+        <!-- ===== Selected work ===== -->
+        <section id="work" class="section reveal">
+            <h2 class="section-title"><span>01</span> Things I've built</h2>
+            <div class="filters" role="group" aria-label="Filter projects">
+                <button type="button" class="chip-btn on" data-filter="all">All</button>
+                <button type="button" class="chip-btn c-pink" data-filter="ai">AI / ML</button>
+                <button type="button" class="chip-btn c-lime" data-filter="hardware">Hardware</button>
+                <button type="button" class="chip-btn c-cyan" data-filter="chips">Chips</button>
+                <button type="button" class="chip-btn c-orange" data-filter="software">Software</button>
+                <button type="button" class="chip-btn c-purple" data-filter="security">Security</button>
+            </div>
+            <div class="projects">
+                <article class="project c-pink" data-cats="ai hardware">
+                    <a class="project-thumb" href="https://devpost.com/software/jen-zombie" target="_blank" rel="noopener" data-project="jen-zombie">
+                        <img src="assets/landing/jen-zombie.webp" alt="jen-zombie demo table #71 at SteelHacks with the handheld controller and AR screen" loading="lazy" width="800" height="500">
+                        <span class="badge">&#127942; Winner ×2 · Solo</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">SteelHacks XIII · Press Start + MLH Best Use of Solana</p>
+                        <h3><a href="https://devpost.com/software/jen-zombie" target="_blank" rel="noopener" data-project="jen-zombie">jen-zombie <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>An AR game in Chrome where the room you point your phone at becomes the level. Gemini captions the scene, Nemotron designs the world, and ElevenLabs voices the mobs. You play it with an ESP32 controller I built. I made world generation 16× faster.</p>
+                        <ul class="tags"><li>WebXR</li><li>Three.js</li><li>ESP32</li><li>Gemini</li><li>Solana</li></ul>
+                    </div>
+                </article>
+                <article class="project c-orange" data-cats="ai software">
+                    <a class="project-thumb" href="https://devpost.com/software/hey-jerry-give-me-a-haircut" target="_blank" rel="noopener" data-project="shapeup">
+                        <img src="assets/landing/shapeup.webp" alt="ShapeUp hair preview rendering a new cut on Bruno's own scan" loading="lazy" width="800" height="500">
+                        <span class="badge">&#129351; 1st, Gemini Track</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">HackPrinceton 2026 · now a startup</p>
+                        <h3><a href="https://devpost.com/software/hey-jerry-give-me-a-haircut" target="_blank" rel="noopener" data-project="shapeup">ShapeUp <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>Builds a 3D hair model from a single selfie. We turned three CV/3D research papers into a product in 36 hours, and it now has 10 paying users. My part was speed: tuning the Gaussian splatting model cut render time by over 75%.</p>
+                        <ul class="tags"><li>Next.js</li><li>Python</li><li>Gaussian splatting</li><li>AWS</li></ul>
+                    </div>
+                </article>
+                <article class="project c-cyan" data-cats="chips hardware">
+                    <a class="project-thumb" href="https://github.com/brubru6707/hungry-chippos-chipathon-2026" target="_blank" rel="noopener" data-project="chipathon">
+                        <img src="assets/landing/chip.webp" alt="Top-level layout of the 8-bit SAR ADC" loading="lazy" width="800" height="500">
+                        <span class="badge">&#9889; Selected for tapeout</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">IEEE SSCS Chipathon 2026 · team lead</p>
+                        <h3><a href="https://github.com/brubru6707/hungry-chippos-chipathon-2026" target="_blank" rel="noopener" data-project="chipathon">Hungry Chippos: 8-bit SAR ADC <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>I led Brown Open Silicon's 6-person team. Our 833 kS/s ADC on GF180 ranked 5th of 30+ teams selected for tapeout. I owned the StrongARM comparator and top-level integration, and went from novice to finished layout in a month.</p>
+                        <ul class="tags"><li>Xschem</li><li>ngspice</li><li>KLayout</li><li>Magic</li></ul>
+                    </div>
+                </article>
+                <article class="project c-purple" data-cats="security hardware">
+                    <a class="project-thumb" href="https://devpost.com/software/wyzer" target="_blank" rel="noopener" data-project="wyzer">
+                        <img src="assets/landing/wyzer.webp" alt="The Wyzer rig: Wyze camera on a Raspberry Pi with ultrasonic and PIR sensors" loading="lazy" width="800" height="500">
+                        <span class="badge">&#128272; Firmware RE</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">HackHarvard 2026</p>
+                        <h3><a href="https://devpost.com/software/wyzer" target="_blank" rel="noopener" data-project="wyzer">Wyzer <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>Fall detection with zero video leaving the home. I pulled a Wyze camera's firmware off its flash chip, booted it in QEMU, and swapped its paywalled cloud AI for a local model. I also rooted a Tapo camera over UART.</p>
+                        <ul class="tags"><li>QEMU</li><li>UART / U-Boot</li><li>Raspberry Pi</li><li>FastAPI</li><li>MQTT</li></ul>
+                    </div>
+                </article>
+                <article class="project c-yellow" data-cats="ai">
+                    <a class="project-thumb" href="https://devpost.com/software/knight-daddy" target="_blank" rel="noopener" data-project="knight-daddy">
+                        <img src="assets/landing/knight-daddy.webp" alt="Chart: the fine-tuned 2B model at 91.9% accuracy versus FinBERT at 88.9%" loading="lazy" width="800" height="500">
+                        <span class="badge">&#129504; 91.9% accuracy</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">Hack Knight 2026</p>
+                        <h3><a href="https://devpost.com/software/knight-daddy" target="_blank" rel="noopener" data-project="knight-daddy">Knight-Daddy <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>I fine-tuned Qwen3.5-2B with QLoRA on Brown's GPU cluster. It beat a fine-tuned FinBERT by 3 points on financial-tweet sentiment (p = 5e-6). Then I ran six pre-registered trading backtests and reported the results honestly, including the null ones.</p>
+                        <ul class="tags"><li>QLoRA</li><li>PyTorch</li><li>Slurm</li><li>FastAPI</li><li>Expo</li></ul>
+                    </div>
+                </article>
+                <article class="project c-lime" data-cats="hardware software">
+                    <a class="project-thumb" href="https://devpost.com/software/aloft" target="_blank" rel="noopener" data-project="aloft">
+                        <img src="assets/landing/aloft.webp" alt="Top of the Aloft glove, wired with red and yellow leads to the ESP32 and IMU" loading="lazy" width="800" height="500">
+                        <span class="badge">&#129508; Solo build</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">BigRed//Hacks 2026</p>
+                        <h3><a href="https://devpost.com/software/aloft" target="_blank" rel="noopener" data-project="aloft">Aloft <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>A glove that works as a 3D modeling studio. Tilt to fly, point to place, and speak to build. An ESP32 and IMU stream over BLE to a web app and a native iOS app, and two gloves can build together.</p>
+                        <ul class="tags"><li>ESP32</li><li>BLE</li><li>Three.js</li><li>Expo</li><li>Gemini</li></ul>
+                    </div>
+                </article>
+                <article class="project c-teal" data-cats="hardware ai">
+                    <a class="project-thumb" href="https://devpost.com/software/barn-owl-vm9n3s" target="_blank" rel="noopener" data-project="barn-owl">
+                        <img src="assets/landing/barn-owl.webp" alt="A Barn Owl camera node: Raspberry Pi night-vision camera on a flexible mount" loading="lazy" width="800" height="500">
+                        <span class="badge">&#129417; I built the hardware</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">DivHacks 2026 · team of 4</p>
+                        <h3><a href="https://devpost.com/software/barn-owl-vm9n3s" target="_blank" rel="noopener" data-project="barn-owl">Barn Owl <span aria-hidden="true">&#8599;</span></a></h3>
+                        <p>Rat surveillance for NYC. I built the $30 Raspberry Pi night-vision camera nodes and a ~100k-frame training set. I also built the in-map AI assistant and the iMessage agent.</p>
+                        <ul class="tags"><li>Raspberry Pi</li><li>YOLO</li><li>SQLite</li><li>TimescaleDB</li></ul>
+                    </div>
+                </article>
+                <article class="project c-red" data-cats="software">
+                    <a class="project-thumb" href="play.html" data-project="chompixel">
+                        <img src="assets/landing/3d-pov.webp" alt="Chompixel's first-person 3D mode" loading="lazy" width="720" height="402">
+                        <span class="badge">&#127918; You're on it</span>
+                    </a>
+                    <div class="project-body">
+                        <p class="project-event">This website · 4+ years, open source</p>
+                        <h3><a href="play.html" data-project="chompixel">Chompixel <span aria-hidden="true">&#9654;</span></a></h3>
+                        <p>My portfolio as a multiplayer pixel game. It has live players over WebSockets on EC2, PvP, a global leaderboard, zombie hordes with A* pathfinding, and a hand-written raycaster 3D mode.</p>
+                        <ul class="tags"><li>JavaScript</li><li>Phaser</li><li>Node + ws</li><li>AWS EC2</li></ul>
+                    </div>
+                </article>
+            </div>
+            <p class="more-link"><a href="personalWebsite/">See the full portfolio and older projects &rarr;</a></p>
+        </section>
+
+        <!-- ===== On the road: hackathon photos as tilted polaroids ===== -->
+        <section id="road" class="section reveal">
+            <h2 class="section-title"><span>&#9733;</span> On the road</h2>
+            <div class="polaroids">
+                <figure class="polaroid c-pink"><img src="assets/landing/road-steelhacks-win.webp" alt="Bruno holding his SteelHacks prize" loading="lazy" width="560" height="560"><figcaption>Solo win, 2 prizes · SteelHacks XIII</figcaption></figure>
+                <figure class="polaroid c-lime"><img src="assets/landing/road-aloft.webp" alt="Bruno demoing the Aloft glove at Cornell" loading="lazy" width="560" height="560"><figcaption>Demoing Aloft · BigRed//Hacks, Cornell</figcaption></figure>
+                <figure class="polaroid c-orange"><img src="assets/landing/road-yc.webp" alt="Bruno at Y Combinator Startup School in San Francisco" loading="lazy" width="560" height="560"><figcaption>YC Startup School · San Francisco</figcaption></figure>
+                <figure class="polaroid c-cyan"><img src="assets/landing/road-hackharvard.webp" alt="Bruno and the Wyzer team at HackHarvard" loading="lazy" width="560" height="560"><figcaption>Team Wyzer · HackHarvard</figcaption></figure>
+                <figure class="polaroid c-purple"><img src="assets/landing/road-jenzombie.webp" alt="The jen-zombie handheld controller and AR screen mid-build" loading="lazy" width="560" height="560"><figcaption>Building the controller · SteelHacks</figcaption></figure>
+                <figure class="polaroid c-yellow"><img src="assets/landing/road-hackknight.webp" alt="Bruno with the Knight-Daddy team in Queens" loading="lazy" width="560" height="560"><figcaption>Team Knight-Daddy · Hack Knight, NYC</figcaption></figure>
+                <figure class="polaroid c-teal"><img src="assets/landing/road-gates.webp" alt="Bruno at the Gates Scholarship Summer Institute" loading="lazy" width="560" height="560"><figcaption>Gates Scholarship Summer Institute</figcaption></figure>
+                <figure class="polaroid c-red"><img src="assets/landing/road-jenzombie-ar.webp" alt="jen-zombie running on the handheld: pixel mobs over a live camera view" loading="lazy" width="560" height="560"><figcaption>jen-zombie, running live</figcaption></figure>
+            </div>
+        </section>
+
+        <!-- ===== Experience ===== -->
+        <section id="experience" class="section reveal">
+            <h2 class="section-title"><span>02</span> Experience</h2>
+            <ol class="timeline">
+                <li class="c-lime">
+                    <div class="tl-head"><h3>Co-Founder &amp; Engineer · Bloom</h3><span>Sept 2025 – Present</span></div>
+                    <div class="tl-row">
+                        <img class="tl-img contain" src="assets/landing/bloom.webp" alt="Bloom logo" loading="lazy" width="96" height="60">
+                        <p>A smart plant pot that senses light, humidity, soil moisture and temperature and turns them into care guidance. It runs on an ESP32 inside a LiPo-powered enclosure that went through 10+ Fusion 360 iterations. We secured $13.8K in Brown funding: the Startup Fellowship ($10K), a DSI Seed Grant ($3.8K) and a Maker Grant ($500).</p>
+                    </div>
+                </li>
+                <li class="c-pink">
+                    <div class="tl-head"><h3>Software Engineer · <a href="https://partner.usevibe.net" target="_blank" rel="noopener">Vibe</a></h3><span>Aug 2025 – May 2026</span></div>
+                    <p>Built the proof of concept for an event-booking platform that went on to attract $100K in angel commitments and onboard 2 partner venues. Also built the mobile app with the founding team in TypeScript and Expo.</p>
+                </li>
+                <li class="c-cyan">
+                    <div class="tl-head"><h3>Quadrotor Researcher · Brown UTRA</h3><span>Dec 2025 – May 2026</span></div>
+                    <div class="tl-row">
+                        <img class="tl-img contain" src="assets/landing/utra-wake.webp" alt="3D isosurface of quadrotor downwash" loading="lazy" width="96" height="60">
+                        <p>Built a 3D wake model of quadrotor downwash from PIV data in MATLAB. It matched measured velocities to within ~0.001 RMSE using spline and piecewise-Gaussian formulations.</p>
+                    </div>
+                </li>
+                <li class="c-orange">
+                    <div class="tl-head"><h3>Project Lead &amp; SWE Intern · <a href="https://narb.cc" target="_blank" rel="noopener">narb.</a></h3><span>Jun – Nov 2025</span></div>
+                    <p>Promoted to project lead after 3 months. Led narb.cc to over 1,000 monthly active users worldwide on Next.js, React Native, Convex, Clerk, EC2 and Stripe, and coordinated SWEs, mobile devs, designers and founders.</p>
+                </li>
+                <li class="c-purple">
+                    <div class="tl-head"><h3>AI Researcher · Algoverse</h3><span>May 2025 – Jan 2026</span></div>
+                    <p>Built 12 mock Python APIs, covering Amazon, Gmail, X and others, to benchmark LLM function calling. That included multistep, multiturn and audio tool calls, with automated dataset generation.</p>
+                </li>
+                <li class="c-teal">
+                    <div class="tl-head"><h3>Officer · <a href="https://brownopensilicon.org" target="_blank" rel="noopener">Brown Open Silicon</a></h3><span>Dec 2025 – Present</span></div>
+                    <p>Built brownopensilicon.org with Next.js, Firebase and Blender. Led the club's first web-dev cohort and its Chipathon team.</p>
+                </li>
+                <li class="c-yellow">
+                    <div class="tl-head"><h3>Founder · BruBru LLC</h3><span>Jul 2024 – Jul 2025</span></div>
+                    <p>Turned e-waste into 12 solar-powered fans and 10 power banks made from recovered vape batteries, all given to the homeless community in Central Florida.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ===== About / education / awards ===== -->
+        <section id="about" class="section reveal">
+            <h2 class="section-title"><span>03</span> About</h2>
+            <div class="about-grid">
+                <div class="about-card c-cyan">
+                    <h3>Education</h3>
+                    <p><b>Brown University</b>, B.S. Computer Engineering, expected 2029.</p>
+                    <p><b>Valencia College</b>, A.A., President's List, dual enrollment.</p>
+                    <p class="muted-small">First-gen, bilingual (English/Spanish), from Central Florida.</p>
+                </div>
+                <div class="about-card c-pink">
+                    <h3>Awards</h3>
+                    <ul class="awards">
+                        <li>The Gates Scholarship</li>
+                        <li>1st place, Gemini API Track, HackPrinceton 2026</li>
+                        <li>Winner, Press Start and MLH Best Use of Solana, SteelHacks XIII</li>
+                        <li>Y Combinator Startup School Fellow, 2026</li>
+                        <li>2nd place, GDG Extended I/O Hackathon</li>
+                        <li>HITEC Future Engineers · QuestBridge Finalist</li>
+                    </ul>
+                </div>
+                <div class="about-card c-lime">
+                    <h3>Toolbox</h3>
+                    <ul class="tags big">
+                        <li>Python</li><li>TypeScript</li><li>C / C++</li><li>Java</li><li>SQL</li>
+                        <li>Next.js</li><li>React Native</li><li>FastAPI</li><li>PyTorch</li><li>Hugging Face</li>
+                        <li>AWS</li><li>GCP</li><li>Docker</li><li>Slurm / HPC</li><li>ESP32</li><li>KiCad</li>
+                    </ul>
+                    <p class="muted-small">Certs: Security+, AWS Cloud Practitioner, Azure Fundamentals, Google Cybersecurity.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Closing CTA ===== -->
+        <section class="section closer reveal">
+            <h2>Still scrolling? Go <span class="rainbow">chop something.</span></h2>
+            <p>Every tree, ghost and building in the game opens a project. It takes about 30 seconds and works on your phone.</p>
+            <div class="hero-actions center">
+                <a class="btn btn-primary play-link" href="play.html">&#9654; Play Chompixel</a>
+                <a class="btn btn-ghost" href="https://www.linkedin.com/in/bruno-rodriguez-mendez-18723725b/" target="_blank" rel="noopener">Say hi on LinkedIn</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>&copy; Bruno Rodriguez-Mendez</span>
+        <a href="https://github.com/brubru6707/bruno-rodriguez-mendez" target="_blank" rel="noopener">Source on GitHub</a>
+    </footer>
+
+    <!-- Phones: résumé + play pinned to the thumb zone -->
+    <div class="mobile-dock">
+        <a class="btn btn-ghost" data-track="resume" href="https://docs.google.com/document/d/e/2PACX-1vTtgx6EtlFA9VhXyBtbY8kzJ2tJox4MD2sgHUWdA_iKLniR2K2Qv6JH1_AzwVOSxpfbOAKWPkxpMwE0/pub" target="_blank" rel="noopener">Résumé</a>
+        <a class="btn btn-primary play-link" href="play.html">&#9654; Play</a>
     </div>
-    <script src="src/utils/loadingOverlay.js"></script>
 
-    <div id="project-modal" style="display: none;">
-        <div class="modal-content">
-          <button id="modal-close" aria-label="Close">X</button>
-          <h1 id="modal-title"></h1>
-          <p id="modal-description"></p>
-          <iframe id="modal-video" width="320" height="180" src="" frameborder="0" allowfullscreen></iframe>
-        </div>
-      </div>
-
-    <!-- Load Phaser first -->
-    <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.js"></script>
-
-    <!-- Then load your game -->
-    <script type="module" src="src/game.js"></script>
-
+    <script src="src/landing.js" defer></script>
 </body>
 </html>

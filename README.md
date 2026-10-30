@@ -71,15 +71,19 @@ No build step, no bundler.
 python3 -m http.server 8731      # from repo root
 ```
 
-- Game: `http://localhost:8731/index.html`
-- Recruiter site (standalone): `http://localhost:8731/personalWebsite/index.html`
+- Landing page (the front door): `http://localhost:8731/`
+- Game: `http://localhost:8731/play.html`
+- Full recruiter site (standalone): `http://localhost:8731/personalWebsite/index.html`
 
 The multiplayer ghosts need the presence server running separately — see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project layout
 
-- **`index.html` + `src/`** — the game. Plain ES modules + [Phaser](https://phaser.io/) from a CDN.
+- **`index.html`** — the landing page: résumé-first summary + a "Play" cabinet. Styles in
+  `assets/css/landing.css`, behavior in `src/landing.js`. When it's loaded inside an iframe
+  (e.g. the itch.io embed) it forwards straight to the game.
+- **`play.html` + `src/`** — the game. Plain ES modules + [Phaser](https://phaser.io/) from a CDN.
   - `src/game.js` — Phaser config/bootstrap
   - `src/scenes/IntroScene.js` — the front door / visitor routing
   - `src/scenes/MainScene.js` — the 2D field: chopping, combat, hearts/bombs, sub-world swaps

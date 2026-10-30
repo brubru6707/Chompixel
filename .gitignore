@@ -3,6 +3,7 @@ handoff/
 *.pem
 .pem
 secrets
+local-only/
 
 # Dependencies — contributors run npm install
 node_modules/

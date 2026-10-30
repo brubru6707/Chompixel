@@ -28,6 +28,8 @@ import toolsMixin from './mainscene/tools.js';
 import zenithMixin from './mainscene/zenith.js';
 import cowboyMixin from './mainscene/cowboy.js';
 import cowgirlMixin from './mainscene/cowgirl.js';
+import botMixin from './mainscene/bot.js';
+import coachMixin from './mainscene/coach.js';
 
 export default class MainScene extends Phaser.Scene {
     constructor() {
@@ -43,6 +45,12 @@ export default class MainScene extends Phaser.Scene {
             if (savedTheme === 'light' || savedTheme === 'dark') this.theme = savedTheme;
         } catch (e) {}
         document.body.classList.toggle('theme-light', this.theme === 'light');
+
+        // Autoplay bot (bot.js): off by default, but the toggle persists
+        // across the auto-restart-on-death reload so "watch it play" can run
+        // unattended.
+        this._botMode = false;
+        try { this._botModeWanted = localStorage.getItem('botMode') === '1'; } catch (e) { this._botModeWanted = false; }
 
         this.axeRotations = 0;
         // Total trees ever chopped — persisted across visits (see cutTree).
@@ -242,7 +250,6 @@ export default class MainScene extends Phaser.Scene {
         this.load.spritesheet('ghost', 'assets/ghost.png', { frameWidth: 18, frameHeight: 30 });
         this.load.spritesheet('hidden-bomb', 'assets/hidden-bomb.png', { frameWidth: 27, frameHeight: 15 });
         this.load.spritesheet('explosive', 'assets/explosive.png', { frameWidth: 34, frameHeight: 40 });
-        this.load.image('instructions', 'assets/instructions.png');
         // 5 frames: 0-3 walk, 4 = drawing the gun (he only shoots to his right).
         this.load.spritesheet('cowboy', 'assets/cowboy.png', { frameWidth: 20, frameHeight: 30 });
         this.load.spritesheet('cowgirl', 'assets/cow-girl-on-pig.png', { frameWidth: 100, frameHeight: 100 });
@@ -332,10 +339,14 @@ export default class MainScene extends Phaser.Scene {
         if (isLikelyMobileDevice()) this.cameras.main.setZoom(0.75);
 
         // Mini map camera (created early so extrusion layers can be ignored by it)
-        const miniMapWidth = 150;
+        // Phones (either orientation) get a smaller minimap tucked closer to
+        // the corner — see the PHONE LAYOUT block in main.css, which lays the
+        // leaderboard toggle out right under it.
+        const miniMapWidth = this._miniMapSize();
+        const miniMapInset = this._miniMapInset();
         this.miniMap = this.cameras.add(
-            this.scale.width - miniMapWidth - 20,
-            20,
+            this.scale.width - miniMapWidth - miniMapInset,
+            miniMapInset,
             miniMapWidth,
             miniMapWidth
         ).setZoom(0.1).startFollow(this.player, true, 0.1, 0.1).setBackgroundColor(0x002244).setBounds(0, 0, worldWidth, worldHeight);
@@ -352,7 +363,10 @@ export default class MainScene extends Phaser.Scene {
         this.input.on('pointerdown', (p) => { if (isPrimary(p)) this.handleTouchInput(p); });
         this.input.on('pointerdown', (p) => {
             if (!isPrimary(p)) return;
-            if (!isLikelyMobileDevice()) return;
+            // A finger on the ground means "walk there", on any device. Keyed
+            // on the touch itself, not the UA: iPadOS Safari reports a desktop
+            // "Macintosh" UA, so a UA check left iPads unable to walk.
+            if (!p.wasTouch && !isLikelyMobileDevice()) return;
             this.mobilePlayerMove = true;
             clearTimeout(this.movementTimer);
             this.movementTimer = setTimeout(() => {
@@ -570,14 +584,6 @@ export default class MainScene extends Phaser.Scene {
         this.keyTwo = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
         this.keyThree = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.THREE);
 
-        // Show instructions at the center of the screen, scaled to fit small screens
-        const instrSource = this.textures.get('instructions').getSourceImage();
-        const instrScale = Math.min(3, (this.scale.width * 0.9) / instrSource.width, (this.scale.height * 0.9) / instrSource.height);
-        this.instructionsImage = this.add.image(
-            this.scale.width / 2,
-            this.scale.height / 2,
-            'instructions'
-        ).setScrollFactor(0).setDepth(10000).setScale(instrScale);
         this.playerMoved = false;
 
         // Performance monitoring setup
@@ -623,7 +629,7 @@ export default class MainScene extends Phaser.Scene {
         // see this.computerPreview above — not a DOM iframe.)
 
         // Make minimap ignore UI elements
-        this.miniMap.ignore([this.logText, this.perfText, this.instructionsImage]);
+        this.miniMap.ignore([this.logText, this.perfText]);
 
         this.createModeToggle();
         this.createHUD();
@@ -651,6 +657,8 @@ export default class MainScene extends Phaser.Scene {
             this.remotePlayers.forEach(rp => { rp.sprite.destroy(); rp.label.destroy(); });
             this.remotePlayers = [];
         });
+
+        if (this._botModeWanted) this.enableBotMode();
     }
 
     handleResize(gameSize) {
@@ -658,20 +666,25 @@ export default class MainScene extends Phaser.Scene {
         const height = gameSize.height;
 
         if (this.miniMap) {
-            this.miniMap.setPosition(width - 170, 20);
+            const size = this._miniMapSize();
+            const inset = this._miniMapInset();
+            this.miniMap.setSize(size, size);
+            this.miniMap.setPosition(width - size - inset, inset);
         }
         if (this.logText) {
             this.logText.setPosition(width / 2, height - 30);
-        }
-        if (this.instructionsImage && this.instructionsImage.visible) {
-            const instrSource = this.textures.get('instructions').getSourceImage();
-            const instrScale = Math.min(3, (width * 0.9) / instrSource.width, (height * 0.9) / instrSource.height);
-            this.instructionsImage.setPosition(width / 2, height / 2).setScale(instrScale);
         }
         // The DOOM overlay tracks the window on its own (see DoomView.resize).
         // Entity previews + computer iframe recalc from live sizes every frame,
         // so they realign automatically on the next update.
     }
+
+    // Matches the CSS PHONE LAYOUT breakpoint: max-width 600px or max-height 500px.
+    _isPhoneLayout() {
+        return window.innerWidth <= 600 || window.innerHeight <= 500;
+    }
+    _miniMapSize() { return this._isPhoneLayout() ? 104 : 150; }
+    _miniMapInset() { return this._isPhoneLayout() ? 14 : 20; }
 
     // Touch-capable device? (mobile UA, or a touchscreen laptop/tablet.)
     isTouch() {
@@ -701,10 +714,14 @@ export default class MainScene extends Phaser.Scene {
         if (this.keyOne && Phaser.Input.Keyboard.JustDown(this.keyOne)) this.setTool('axe');
         if (this.keyTwo && Phaser.Input.Keyboard.JustDown(this.keyTwo)) this.setTool('axegun');
         if (this.keyThree && Phaser.Input.Keyboard.JustDown(this.keyThree)) this.setTool('plank');
+        if (this._botMode) this._updateBot();
         this._updateZenith();
         this._updateCowboy();
         this._updateCowgirl();
         this._updateLasso();
+
+        // First-run coach tip/arrow (hides itself in 3D, sub-pages, bot mode).
+        this._updateCoach();
 
         // DOOM (first-person) mode takes a completely separate render/control
         // path and skips all the top-down logic below.
@@ -734,17 +751,15 @@ export default class MainScene extends Phaser.Scene {
         if (this.inOhs) this.ohsGhosts.forEach(g => this._wanderGhost(g, this.game.loop.delta));
         this._updateRemotePlayers();
 
-        // Hide instructions when player moves
-        if (!this.playerMoved && this.instructionsImage && this.instructionsImage.visible) {
+        // Moving (without clicking the tutorial's START button) also counts
+        // as "ready to play" and unblocks gameplay below.
+        if (!this.playerMoved) {
             const anyMovement = cursors.left.isDown || cursors.right.isDown ||
                               cursors.up.isDown || cursors.down.isDown ||
                               this.wasd.A.isDown || this.wasd.D.isDown ||
                               this.wasd.W.isDown || this.wasd.S.isDown ||
                               this.mobilePlayerMove;
-            if (anyMovement) {
-                this.playerMoved = true;
-                this.instructionsImage.setVisible(false);
-            }
+            if (anyMovement) this.playerMoved = true;
         }
 
         // Prevent gameplay until player moves
@@ -798,7 +813,7 @@ export default class MainScene extends Phaser.Scene {
         const maxSp = (zenithOn ? this.maxSpeed * 2.2 : this.maxSpeed) * slowMul;
         const accel = (zenithOn ? this.acceleration * 2.4 : this.acceleration) * slowMul;
 
-        if (isLikelyMobileDevice() && this.mobilePlayerMove) {
+        if (this.mobilePlayerMove) {
             const dx = Math.round(this.touchTarget.x - this.player.x);
             const dy = Math.round(this.touchTarget.y - this.player.y);
             const distance = Math.hypot(dx, dy);
@@ -1014,4 +1029,6 @@ Object.assign(MainScene.prototype,
     zenithMixin,
     cowboyMixin,
     cowgirlMixin,
+    botMixin,
+    coachMixin,
 );

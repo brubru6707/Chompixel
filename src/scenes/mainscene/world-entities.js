@@ -295,6 +295,7 @@ export default {
         document.body.appendChild(escButton);
 
         this.activeSubPage = { el, escButton, ghost };
+        this._coachEvent('subpage-open');
     },
 
     closeSubPage() {
@@ -319,6 +320,7 @@ export default {
         }
         this.cameras.main.startFollow(this.player);
         this.scene.resume();
+        this._coachEvent('subpage-close');
     },
 
     spawnGhost() {

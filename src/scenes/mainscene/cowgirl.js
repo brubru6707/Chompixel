@@ -55,6 +55,11 @@ export default {
             this.physics.add.overlap(g, this.slashGroup, this._slashHitsCowgirl, null, this),
             this.physics.add.overlap(g, this.axeGunGroup, this._axeGunHitsCowgirl, null, this),
             this.physics.add.overlap(this.player, g, this._cowgirlTouchPlayer, null, this),
+            // She's airborne and otherwise ignores ground obstacles by design
+            // (never stops, not bound by world edges), but a planted plank
+            // is meant to be real cover against her too — bounce her off
+            // instead of letting her fly straight through.
+            this.physics.add.collider(g, this.plankGroup, this._cowgirlBouncesOffPlank, null, this),
         ];
         this._pixelBurst(x, y, {
             colors: [0xffb6c1, 0xff69b4, 0x8b5a2b],
@@ -90,6 +95,29 @@ export default {
         // Subtle bank into the turn — the sprite itself stays upright
         // (rotating a side-view rider+pig sheet 90°+ would look broken).
         g.setAngle(Phaser.Math.Clamp(Phaser.Math.RadToDeg(diff) * -4, -15, 15));
+    },
+
+    // A planted plank knocks her clean off her line — same _stunUntil hook
+    // the dash-shield knockback uses, so _updateCowgirl's pursuit steering
+    // doesn't instantly overwrite the bounce velocity next frame. Re-aiming
+    // _heading away from the plank too means she peels off into a wide arc
+    // once the stun ends, instead of snapping straight back into it.
+    _cowgirlBouncesOffPlank(g, plank) {
+        const now = this.time.now;
+        if (now < (g._stunUntil || 0)) return; // already bouncing, don't restack
+        const angle = Math.atan2(g.y - plank.y, g.x - plank.x);
+        g.setVelocity(Math.cos(angle) * this.COWGIRL_SPEED, Math.sin(angle) * this.COWGIRL_SPEED);
+        g._heading = angle;
+        g._stunUntil = now + 350;
+        this.sounds.smash();
+        this.cameras.main.shake(80, 0.004);
+        this._pixelBurst(g.x, g.y, {
+            colors: [0xc9a24a, 0x8b5a2b, 0xffb6c1, 0xffffff],
+            count: 14, minSpeed: 90, maxSpeed: 240, gravity: 0
+        });
+        if (this.doomView && this.doomView.active) {
+            this.doomView.burstAtWorld(g.x, g.y, { colors: ['#c9a24a', '#8b5a2b', '#ffb6c1'], count: 12 });
+        }
     },
 
     _axeHitsCowgirl(axe, g) {

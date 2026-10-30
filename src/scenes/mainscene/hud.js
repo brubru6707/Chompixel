@@ -28,6 +28,7 @@ export default {
                 this.axe.body.enable = false;
             }
             this.doomView.setActive(this.is3D);
+            if (this.is3D) this._coachEvent('3d');
 
             if (this.is3D) {
                 this.setActionHint(false);
@@ -138,9 +139,7 @@ export default {
         exit.className = 'pixel-hud-btn';
         exit.textContent = this.t('exitLabel');
         exit.setAttribute('aria-label', this.t('exitAria'));
-        exit.addEventListener('click', () => {
-            window.location.reload();
-        });
+        exit.addEventListener('click', () => this.exitGame());
         bottomleft.appendChild(exit);
         this._exitBtn = exit;
 
@@ -158,6 +157,19 @@ export default {
         modesBtn.addEventListener('click', () => this.showGameModes());
         extra.appendChild(modesBtn);
         this._modesBtn = modesBtn;
+
+        // --- BOT toggle: hands the player entity to the autoplay bot
+        // (bot.js) — dashes, fights, walls off swarms, farms/switches
+        // weapons on its own. Fun "watch it play" demo mode. ---
+        const botBtn = document.createElement('button');
+        botBtn.id = 'bot-btn';
+        botBtn.className = 'pixel-hud-btn';
+        botBtn.textContent = this.t('botLabel');
+        botBtn.setAttribute('aria-label', this.t('botAria'));
+        botBtn.addEventListener('click', () => this.toggleBotMode());
+        extra.appendChild(botBtn);
+        this._botBtn = botBtn;
+        this._updateBotBtn();
 
         // First-time discovery hint: bouncing arrows over the button, gone for
         // good (this browser) the first time the menu is actually opened.
@@ -217,6 +229,18 @@ export default {
 
         // --- Top-10 kill-count leaderboard, right under the minimap. ---
         this._buildLeaderboardHud();
+
+        // Phones only (CSS hides it elsewhere): the leaderboard would cover
+        // half the playfield, so it sits behind this toggle under the minimap.
+        const boardsBtn = document.createElement('button');
+        boardsBtn.id = 'boards-btn';
+        boardsBtn.className = 'pixel-hud-btn';
+        boardsBtn.textContent = this.t('boardsLabel');
+        boardsBtn.setAttribute('aria-label', this.t('lbTitle'));
+        boardsBtn.addEventListener('click', () => document.body.classList.toggle('show-boards'));
+        document.body.appendChild(boardsBtn);
+        this._boardsBtn = boardsBtn;
+        this._hudEls.push(boardsBtn);
 
         // --- Player hearts (top-right, just left of the minimap camera) ---
         // Health now runs in HALF-heart steps (cowboy bullets cost 0.5, the
@@ -355,8 +379,23 @@ export default {
             window.posthog.capture('game_started');
         }
 
-        // Show the controls tutorial once on entry.
-        if (!this.tutorialShown) this.showTutorial();
+        // Same signal, for CrazyGames' SDK (no-op off-platform): loading is
+        // done and this is the moment gameplay actually begins. Wrapped in
+        // try/catch — this SDK call is untestable off-platform (window.CrazyGames
+        // doesn't exist locally), so a typo here would only ever surface as a
+        // silent crash on the real CrazyGames build, aborting the rest of
+        // create() (learned this the hard way: it killed the tutorial popup too).
+        try {
+            if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+                window.CrazyGames.SDK.game.sdkGameLoadingStop();
+                window.CrazyGames.SDK.game.gameplayStart();
+            }
+        } catch (e) { console.warn('CrazyGames SDK loadingStop/gameplayStart failed:', e); }
+
+        // First-run coach (learn by doing) instead of auto-opening the
+        // tutorial card, which players skipped without reading. The card is
+        // still in the gear menu under HOW TO PLAY.
+        this._buildCoach();
     },
 
     _buildTutorial() {
@@ -406,9 +445,7 @@ export default {
         this.tutorialShown = true;
         if (this._tutorial) this._tutorial.classList.remove('open');
         this._stopTutorialParticles();
-        // Dismissing the tutorial counts as "ready to play": drop the little
-        // move-to-begin image and unblock gameplay immediately.
-        if (this.instructionsImage) this.instructionsImage.setVisible(false);
+        // Dismissing the tutorial counts as "ready to play": unblock gameplay immediately.
         this.playerMoved = true;
     },
 
@@ -733,6 +770,10 @@ export default {
             this._modesBtn.setAttribute('aria-label', this.t('gameModesAria'));
         }
         this._updatePvpBtn();
+        if (this._botBtn) {
+            this._botBtn.textContent = this.t('botLabel');
+            this._botBtn.setAttribute('aria-label', this.t('botAria'));
+        }
         // Re-label the game-modes menu (title, note, mode names, ON badges).
         if (this._modesOverlay) {
             const titleEl = this._modesOverlay.querySelector('.modes-title');
@@ -751,6 +792,7 @@ export default {
         if (this._axeGunToolBtn) this._axeGunToolBtn.setAttribute('aria-label', this.t('axeGunToolAria'));
         if (this._plankHud) this._plankHud.setAttribute('aria-label', this.t('plankToolAria'));
         if (this.tool) this._updateToolHud();
+        if (this._boardsBtn) this._boardsBtn.textContent = this.t('boardsLabel');
 
         this._renderTutorial();
         this._renderSettings();
@@ -855,6 +897,17 @@ export default {
     // Brief self-dismissing pixel message near the top of the screen.
     // i18n lookup — falls back to English, then the raw key, so a missing
     // translation never renders blank.
+    // On the real site the game lives at /play.html behind the landing page,
+    // so EXIT goes back there. Embedded builds (itch/CrazyGames iframes, the
+    // portal zip) have no landing page: they keep the old reload-to-restart.
+    exitGame() {
+        const onOwnSite = window.self === window.top &&
+            /(^|\.)bruno-rodriguez-mendez\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) &&
+            /\/play(\.html)?$/.test(location.pathname);
+        if (onOwnSite) window.location.href = './';
+        else window.location.reload();
+    },
+
     t(key) {
         const table = I18N[this.lang] || I18N.en;
         return table[key] ?? I18N.en[key] ?? key;
@@ -876,7 +929,7 @@ export default {
         this._stopTutorialParticles();
         if (this._hudEls) this._hudEls.forEach(el => el.remove());
         this._hudEls = [];
-        document.body.classList.remove('hud-ready', 'touch', 'zombies-on', 'cowboy-on', 'cowgirl-on');
+        document.body.classList.remove('hud-ready', 'touch', 'zombies-on', 'cowboy-on', 'cowgirl-on', 'coaching', 'show-boards');
     },
 
     // Reflects NetworkManager's live WebSocket state — "active" means the
