@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Mascot lab — Bruno Rodriguez-Mendez</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#12121f">
+    <link rel="icon" href="/assets/brubru.jpg" type="image/jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/landing.css">
+    <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+        .lab { max-width: var(--maxw); margin: 0 auto; padding: 28px var(--gutter) 80px; }
+        .lab-head { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: center; margin-bottom: 30px; }
+        .lab-head h1 { font-family: var(--pixel); font-size: clamp(20px, 3vw, 30px); line-height: 1.4; margin: 0 0 14px; }
+        .lab-head p { color: var(--muted); margin: 0 0 10px; max-width: 40em; }
+        .origin { margin: 0; background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 var(--pink); padding: 8px; }
+        .origin img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+        .origin figcaption { color: #1d1638; font-weight: 700; font-size: 13px; text-align: center; margin-top: 6px; }
+        .origin button { all: unset; cursor: pointer; color: #6b3fd6; text-decoration: underline; }
+        .lab-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; }
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+        .card {
+            position: relative; background: var(--panel); border: 3px solid #000; box-shadow: 6px 6px 0 var(--c);
+            display: flex; flex-direction: column; cursor: zoom-in;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .card:hover { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--c); }
+        .card .view { position: relative; aspect-ratio: 1; background: radial-gradient(circle at 50% 42%, #3a2f6e, #1a1433 70%); border-bottom: 3px solid #000; overflow: hidden; }
+        .card canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+        .card canvas:active { cursor: grabbing; }
+        .pixel canvas { image-rendering: pixelated; }
+        .card .num {
+            position: absolute; left: 10px; top: 10px; z-index: 1; font-family: var(--pixel); font-size: 10px;
+            color: var(--ink); background: var(--c); padding: 6px 8px; border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+        }
+        .card .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 10px; color: var(--muted); }
+        .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .card h2 { margin: 0; font-size: 19px; }
+        .card p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+        .card .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .card.big { grid-column: 1 / -1; cursor: zoom-out; }
+        .card.big .view { aspect-ratio: 16 / 9; }
+        .hint { color: var(--muted); font-size: 14px; }
+        .debug { display: none; margin: 0 0 26px; background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 var(--cyan); padding: 8px; }
+        .debug.on { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+        .debug img { width: 100%; height: auto; }
+        .debug p, .debug b, .debug a { color: #1d1638; margin: 4px 0 8px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .lab-head { grid-template-columns: 1fr; }
+            .origin { max-width: 220px; }
+            .grid { grid-template-columns: 1fr; }
+            .debug.on { grid-template-columns: 1fr; }
+            body { padding-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="./" aria-label="Back to the portfolio">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Bruno R-M</span>
+        </a>
+        <nav class="topnav" aria-label="Sections"><a href="./">&larr; Portfolio</a></nav>
+    </header>
+
+    <main class="lab">
+        <section class="lab-head">
+            <div>
+                <h1><span class="rainbow">Mascot lab</span></h1>
+                <p>The tab icon is the first thing anyone ever drew for me: a red fox (or cat; it says both AWOO and MEOW) by a friend. These are six 3D takes on it.</p>
+                <p>Each model is built from the drawing itself. A script traces the red and black ink pixel by pixel (the head ellipse, the ear outlines, brows, eyes, the "w" mouth and fangs, both arms and their three claws), then Blender rebuilds those strokes as geometry. The bottom half was never drawn, so the legs and tail are new.</p>
+                <p class="hint">Drag to spin, scroll or pinch to zoom, click a card to enlarge it.</p>
+                <p><a class="btn btn-primary btn-sm" href="mascot-moves.html">&#9654; Watch the Stick Cat move</a></p>
+            </div>
+            <figure class="origin">
+                <img src="assets/brubru.jpg" alt="The original drawing: a red stick-figure fox-cat with fangs and three-clawed hands, a black crescent moon, and the words AWOO and MEOW MEOW" width="750" height="750">
+                <figcaption>The original · <button type="button" id="show-trace">see the trace</button></figcaption>
+            </figure>
+        </section>
+
+        <section class="debug" id="trace" aria-label="How the drawing was traced">
+            <img src="assets/mascot/analysis-debug.webp" alt="The drawing with the traced features drawn over it" width="750" height="750" loading="lazy">
+            <div>
+                <p><b>What the tracer found</b> (tools/mascot/analyze.py):</p>
+                <p>Blue: the head, fit as an ellipse to the outermost ink around the face, plus the neck and arm skeletons (Zhang-Suen thinning). Green: the ear tips, the ink farthest from the head. Pink: the eyes. Orange: the brows and the "w" mouth. Purple: the three claws on each hand, found as stroke endpoints. Yellow: the moon. Teal: the lettering.</p>
+                <p>All of it is saved as numbers in <a href="assets/mascot/analysis.json">analysis.json</a>, and tools/mascot/build.py turns those numbers into the six models.</p>
+            </div>
+        </section>
+
+        <div class="lab-tools">
+            <button type="button" class="chip-btn c-lime on" id="pixel-toggle" aria-pressed="true">Pixelated</button>
+            <button type="button" class="chip-btn c-cyan on" id="spin-toggle" aria-pressed="true">Auto-spin</button>
+        </div>
+
+        <div class="grid" id="grid"></div>
+    </main>
+
+    <script type="module" src="src/mascot.js"></script>
+</body>
+</html>

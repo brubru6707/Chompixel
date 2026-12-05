@@ -4,6 +4,9 @@
 // Plain script, no modules: it has to run on any browser a recruiter has.
 (function () {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // window.__motionStill is the "stop animations" switch (set early in <head>
+    // from localStorage, toggled by the button at the bottom right).
+    const still = () => reduceMotion || !!window.__motionStill;
     const track = (name, props) => {
         if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props);
     };
@@ -40,7 +43,7 @@
         };
         const go = (t) => {
             target = t;
-            if (reduceMotion) { res = t; draw(); return; }
+            if (still()) { res = t; draw(); return; }
             if (!raf) raf = requestAnimationFrame(step);
         };
         img.onload = () => { draw(); go(HIGH); };
@@ -82,6 +85,7 @@
         hero.addEventListener('pointerleave', () => { mx = my = -999; });
         const tick = () => {
             if (!running) return;
+            if (window.__motionStill) { cx.clearRect(0, 0, W, H); running = false; return; }
             cx.clearRect(0, 0, W, H);
             for (const b of bits) {
                 const dx = b.x - mx, dy = b.y - my, d2 = dx * dx + dy * dy;
@@ -106,6 +110,9 @@
             const was = running; running = !document.hidden;
             if (running && !was) requestAnimationFrame(tick);
         });
+        window.addEventListener('motionchange', () => {
+            if (!window.__motionStill && !running) { running = true; requestAnimationFrame(tick); }
+        });
         requestAnimationFrame(tick);
     }
 
@@ -117,7 +124,7 @@
         document.querySelectorAll('.project').forEach((p) => {
             const show = f === 'all' || p.dataset.cats.split(' ').includes(f);
             p.classList.toggle('hide', !show);
-            if (show && !reduceMotion) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+            if (show && !still()) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
         });
         track('landing_filter', { filter: f });
     }));
@@ -127,7 +134,7 @@
         const end = parseFloat(el.dataset.count), dec = +(el.dataset.decimals || 0);
         const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
         const fmt = (v) => pre + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-        if (reduceMotion) { el.textContent = fmt(end); return; }
+        if (still()) { el.textContent = fmt(end); return; }
         const t0 = performance.now(), dur = 1100;
         const step = (now) => {
             const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -159,7 +166,7 @@
         a.addEventListener('click', (e) => {
             track('landing_play_click', { from: a.className });
             // Let new-tab / modified clicks behave normally.
-            if (reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            if (still() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault();
             const r = a.getBoundingClientRect();
             burst(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
@@ -194,12 +201,38 @@
         // Only spend CPU decoding the gameplay loop while it's on screen.
         const video = document.querySelector('.cabinet-video');
         if (video) {
-            if (reduceMotion) video.pause();
-            else new IntersectionObserver(([en]) => { en.isIntersecting ? video.play().catch(() => {}) : video.pause(); })
-                .observe(video);
+            let onScreen = false;
+            const sync = () => { (onScreen && !still()) ? video.play().catch(() => {}) : video.pause(); };
+            new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; sync(); }).observe(video);
+            window.addEventListener('motionchange', sync);
+            sync();
         }
     } else {
         document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    }
+
+    // ---- "Stop animations" switch, bottom right. Freezes CSS animations
+    // (html.still), the confetti, the gameplay video and the project quirks
+    // (they listen for 'motionchange'). Remembered in localStorage. ----
+    const toggle = document.querySelector('.motion-toggle');
+    if (toggle) {
+        const label = toggle.querySelector('.lbl');
+        const paint = () => {
+            const on = !!window.__motionStill;
+            toggle.setAttribute('aria-pressed', String(on));
+            label.textContent = on ? 'Play animations' : 'Stop animations';
+            toggle.title = label.textContent;
+            toggle.setAttribute('aria-label', label.textContent);
+        };
+        paint();
+        toggle.addEventListener('click', () => {
+            window.__motionStill = !window.__motionStill;
+            document.documentElement.classList.toggle('still', window.__motionStill);
+            try { localStorage.setItem('still', window.__motionStill ? '1' : '0'); } catch (e) {}
+            paint();
+            window.dispatchEvent(new Event('motionchange'));
+            track('landing_motion_toggle', { still: window.__motionStill });
+        });
     }
 
     // ---- Live "players in the last 24h" pill, from the presence server. Stays

@@ -9,6 +9,8 @@
         location.replace('play.html');
       }
       document.documentElement.classList.add('js'); // enables scroll reveals (landing.js)
+      // "Stop animations" switch (bottom right), remembered across visits.
+      try { if (localStorage.getItem('still') === '1') { document.documentElement.classList.add('still'); window.__motionStill = true; } } catch (e) {}
     </script>
     <title>Bruno Rodriguez-Mendez — Software Engineer</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -88,9 +90,27 @@
                 <div class="hero-id">
                     <canvas id="avatar" width="128" height="128" role="img" aria-label="Photo of Bruno"
                             title="Hover me"></canvas>
-                    <div>
-                        <p class="eyebrow"><span class="long">Computer Engineering</span><span class="short">CompE</span> @ Brown '29</p>
-                        <h1>Bruno<br><span class="rainbow">Rodriguez-Mendez</span><span class="caret" aria-hidden="true">_</span></h1>
+                    <p class="eyebrow"><span class="long">Computer Engineering</span><span class="short">CompE</span> @ Brown '29</p>
+                    <!-- The name, as a 3-channel oscilloscope reading (src/scope.js).
+                         The h1 holds the real text for screen readers / search. -->
+                    <h1 class="sr-only">Bruno Rodriguez-Mendez</h1>
+                    <div class="scope" aria-hidden="true">
+                        <span class="scope-top"><span class="scope-run">Run</span><span class="scope-trig">Trig&#8217;d</span></span>
+                        <span class="scope-screen">
+                            <canvas class="scope-canvas"></canvas>
+                            <span class="scope-fallback">Bruno<br>Rodriguez-<br>Mendez</span>
+                            <span class="scope-gnd c1" style="top: 28.1%">1</span>
+                            <span class="scope-gnd c2" style="top: 60%">2</span>
+                            <span class="scope-gnd c3" style="top: 91.9%">3</span>
+                            <span class="scope-tpos" style="left: 5.5%">T</span>
+                            <span class="scope-tlvl" style="top: 19%"></span>
+                        </span>
+                        <span class="scope-bar">
+                            <span class="scope-ch c1">CH1 2.00V</span>
+                            <span class="scope-ch c2">CH2 1.00V</span>
+                            <span class="scope-ch c3">CH3 500mV</span>
+                            <span class="scope-tb">M 1.00ms</span>
+                        </span>
                     </div>
                 </div>
                 <p class="lede">
@@ -98,12 +118,6 @@
                     I co-founded <b class="hl-lime">Bloom</b>, led <b class="hl-orange">narb.cc</b> to 1,000+ monthly
                     users, and led the chip team whose ADC was picked for tapeout. I also win hackathons, sometimes solo.
                 </p>
-                <ul class="facts" aria-label="Quick facts">
-                    <li class="c-lime">Gates Scholar</li>
-                    <li class="c-orange">YC Startup School '26</li>
-                    <li class="c-cyan">Security+ · AWS</li>
-                    <li class="c-pink">Python · TS · C++ · PyTorch</li>
-                </ul>
                 <div class="hero-actions">
                     <a class="btn btn-primary play-link" href="play.html">&#9654; Play my portfolio</a>
                     <a class="btn btn-ghost" data-track="resume" href="https://docs.google.com/document/d/e/2PACX-1vTtgx6EtlFA9VhXyBtbY8kzJ2tJox4MD2sgHUWdA_iKLniR2K2Qv6JH1_AzwVOSxpfbOAKWPkxpMwE0/pub" target="_blank" rel="noopener">View résumé</a>
@@ -142,9 +156,6 @@
                     </div>
                     <div class="live-pill" id="live-pill" hidden><i></i><span id="live-count"></span></div>
                 </div>
-                <ul class="cabinet-tags" aria-label="Built with">
-                    <li>Phaser</li><li>Raycaster 3D</li><li>WebSockets on EC2</li><li>Works on phones</li>
-                </ul>
             </a>
         </section>
 
@@ -169,7 +180,7 @@
             </div>
             <div class="projects">
                 <article class="project c-pink" data-cats="ai hardware">
-                    <a class="project-thumb" href="https://devpost.com/software/jen-zombie" target="_blank" rel="noopener" data-project="jen-zombie">
+                    <a class="project-thumb" href="https://devpost.com/software/jen-zombie" target="_blank" rel="noopener" data-project="jen-zombie" data-quirk="jen-zombie">
                         <img src="assets/landing/jen-zombie.webp" alt="jen-zombie demo table #71 at SteelHacks with the handheld controller and AR screen" loading="lazy" width="800" height="500">
                         <span class="badge">&#127942; Winner ×2 · Solo</span>
                     </a>
@@ -177,11 +188,10 @@
                         <p class="project-event">SteelHacks XIII · Press Start + MLH Best Use of Solana</p>
                         <h3><a href="https://devpost.com/software/jen-zombie" target="_blank" rel="noopener" data-project="jen-zombie">jen-zombie <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>An AR game in Chrome where the room you point your phone at becomes the level. Gemini captions the scene, Nemotron designs the world, and ElevenLabs voices the mobs. You play it with an ESP32 controller I built. I made world generation 16× faster.</p>
-                        <ul class="tags"><li>WebXR</li><li>Three.js</li><li>ESP32</li><li>Gemini</li><li>Solana</li></ul>
                     </div>
                 </article>
                 <article class="project c-orange" data-cats="ai software">
-                    <a class="project-thumb" href="https://devpost.com/software/hey-jerry-give-me-a-haircut" target="_blank" rel="noopener" data-project="shapeup">
+                    <a class="project-thumb" href="https://devpost.com/software/hey-jerry-give-me-a-haircut" target="_blank" rel="noopener" data-project="shapeup" data-quirk="shapeup">
                         <img src="assets/landing/shapeup.webp" alt="ShapeUp hair preview rendering a new cut on Bruno's own scan" loading="lazy" width="800" height="500">
                         <span class="badge">&#129351; 1st, Gemini Track</span>
                     </a>
@@ -189,11 +199,10 @@
                         <p class="project-event">HackPrinceton 2026 · now a startup</p>
                         <h3><a href="https://devpost.com/software/hey-jerry-give-me-a-haircut" target="_blank" rel="noopener" data-project="shapeup">ShapeUp <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>Builds a 3D hair model from a single selfie. We turned three CV/3D research papers into a product in 36 hours, and it now has 10 paying users. My part was speed: tuning the Gaussian splatting model cut render time by over 75%.</p>
-                        <ul class="tags"><li>Next.js</li><li>Python</li><li>Gaussian splatting</li><li>AWS</li></ul>
                     </div>
                 </article>
                 <article class="project c-cyan" data-cats="chips hardware">
-                    <a class="project-thumb" href="https://github.com/brubru6707/hungry-chippos-chipathon-2026" target="_blank" rel="noopener" data-project="chipathon">
+                    <a class="project-thumb" href="https://github.com/brubru6707/hungry-chippos-chipathon-2026" target="_blank" rel="noopener" data-project="chipathon" data-quirk="chip">
                         <img src="assets/landing/chip.webp" alt="Top-level layout of the 8-bit SAR ADC" loading="lazy" width="800" height="500">
                         <span class="badge">&#9889; Selected for tapeout</span>
                     </a>
@@ -201,11 +210,10 @@
                         <p class="project-event">IEEE SSCS Chipathon 2026 · team lead</p>
                         <h3><a href="https://github.com/brubru6707/hungry-chippos-chipathon-2026" target="_blank" rel="noopener" data-project="chipathon">Hungry Chippos: 8-bit SAR ADC <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>I led Brown Open Silicon's 6-person team. Our 833 kS/s ADC on GF180 ranked 5th of 30+ teams selected for tapeout. I owned the StrongARM comparator and top-level integration, and went from novice to finished layout in a month.</p>
-                        <ul class="tags"><li>Xschem</li><li>ngspice</li><li>KLayout</li><li>Magic</li></ul>
                     </div>
                 </article>
                 <article class="project c-purple" data-cats="security hardware">
-                    <a class="project-thumb" href="https://devpost.com/software/wyzer" target="_blank" rel="noopener" data-project="wyzer">
+                    <a class="project-thumb" href="https://devpost.com/software/wyzer" target="_blank" rel="noopener" data-project="wyzer" data-quirk="wyzer">
                         <img src="assets/landing/wyzer.webp" alt="The Wyzer rig: Wyze camera on a Raspberry Pi with ultrasonic and PIR sensors" loading="lazy" width="800" height="500">
                         <span class="badge">&#128272; Firmware RE</span>
                     </a>
@@ -213,11 +221,10 @@
                         <p class="project-event">HackHarvard 2026</p>
                         <h3><a href="https://devpost.com/software/wyzer" target="_blank" rel="noopener" data-project="wyzer">Wyzer <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>Fall detection with zero video leaving the home. I pulled a Wyze camera's firmware off its flash chip, booted it in QEMU, and swapped its paywalled cloud AI for a local model. I also rooted a Tapo camera over UART.</p>
-                        <ul class="tags"><li>QEMU</li><li>UART / U-Boot</li><li>Raspberry Pi</li><li>FastAPI</li><li>MQTT</li></ul>
                     </div>
                 </article>
                 <article class="project c-yellow" data-cats="ai">
-                    <a class="project-thumb" href="https://devpost.com/software/knight-daddy" target="_blank" rel="noopener" data-project="knight-daddy">
+                    <a class="project-thumb" href="https://devpost.com/software/knight-daddy" target="_blank" rel="noopener" data-project="knight-daddy" data-quirk="knight-daddy">
                         <img src="assets/landing/knight-daddy.webp" alt="Chart: the fine-tuned 2B model at 91.9% accuracy versus FinBERT at 88.9%" loading="lazy" width="800" height="500">
                         <span class="badge">&#129504; 91.9% accuracy</span>
                     </a>
@@ -225,11 +232,10 @@
                         <p class="project-event">Hack Knight 2026</p>
                         <h3><a href="https://devpost.com/software/knight-daddy" target="_blank" rel="noopener" data-project="knight-daddy">Knight-Daddy <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>I fine-tuned Qwen3.5-2B with QLoRA on Brown's GPU cluster. It beat a fine-tuned FinBERT by 3 points on financial-tweet sentiment (p = 5e-6). Then I ran six pre-registered trading backtests and reported the results honestly, including the null ones.</p>
-                        <ul class="tags"><li>QLoRA</li><li>PyTorch</li><li>Slurm</li><li>FastAPI</li><li>Expo</li></ul>
                     </div>
                 </article>
                 <article class="project c-lime" data-cats="hardware software">
-                    <a class="project-thumb" href="https://devpost.com/software/aloft" target="_blank" rel="noopener" data-project="aloft">
+                    <a class="project-thumb" href="https://devpost.com/software/aloft" target="_blank" rel="noopener" data-project="aloft" data-quirk="aloft">
                         <img src="assets/landing/aloft.webp" alt="Top of the Aloft glove, wired with red and yellow leads to the ESP32 and IMU" loading="lazy" width="800" height="500">
                         <span class="badge">&#129508; Solo build</span>
                     </a>
@@ -237,31 +243,28 @@
                         <p class="project-event">BigRed//Hacks 2026</p>
                         <h3><a href="https://devpost.com/software/aloft" target="_blank" rel="noopener" data-project="aloft">Aloft <span aria-hidden="true">&#8599;</span></a></h3>
                         <p>A glove that works as a 3D modeling studio. Tilt to fly, point to place, and speak to build. An ESP32 and IMU stream over BLE to a web app and a native iOS app, and two gloves can build together.</p>
-                        <ul class="tags"><li>ESP32</li><li>BLE</li><li>Three.js</li><li>Expo</li><li>Gemini</li></ul>
                     </div>
                 </article>
                 <article class="project c-teal" data-cats="hardware ai">
-                    <a class="project-thumb" href="https://devpost.com/software/barn-owl-vm9n3s" target="_blank" rel="noopener" data-project="barn-owl">
+                    <a class="project-thumb" href="https://devpost.com/software/barn-owl-vm9n3s" target="_blank" rel="noopener" data-project="barn-owl" data-quirk="barn-owl">
                         <img src="assets/landing/barn-owl.webp" alt="A Barn Owl camera node: Raspberry Pi night-vision camera on a flexible mount" loading="lazy" width="800" height="500">
                         <span class="badge">&#129417; I built the hardware</span>
                     </a>
                     <div class="project-body">
                         <p class="project-event">DivHacks 2026 · team of 4</p>
                         <h3><a href="https://devpost.com/software/barn-owl-vm9n3s" target="_blank" rel="noopener" data-project="barn-owl">Barn Owl <span aria-hidden="true">&#8599;</span></a></h3>
-                        <p>Rat surveillance for NYC. I built the $30 Raspberry Pi night-vision camera nodes and a ~100k-frame training set. I also built the in-map AI assistant and the iMessage agent.</p>
-                        <ul class="tags"><li>Raspberry Pi</li><li>YOLO</li><li>SQLite</li><li>TimescaleDB</li></ul>
+                        <p>Rat surveillance for NYC. I built the $30 Raspberry Pi night-vision camera nodes and a ~100k-frame training set.</p>
                     </div>
                 </article>
                 <article class="project c-red" data-cats="software">
-                    <a class="project-thumb" href="play.html" data-project="chompixel">
+                    <a class="project-thumb" href="play.html" data-project="chompixel" data-quirk="chompixel">
                         <img src="assets/landing/3d-pov.webp" alt="Chompixel's first-person 3D mode" loading="lazy" width="720" height="402">
                         <span class="badge">&#127918; You're on it</span>
                     </a>
                     <div class="project-body">
-                        <p class="project-event">This website · 4+ years, open source</p>
+                        <p class="project-event">This website · 4+ years</p>
                         <h3><a href="play.html" data-project="chompixel">Chompixel <span aria-hidden="true">&#9654;</span></a></h3>
-                        <p>My portfolio as a multiplayer pixel game. It has live players over WebSockets on EC2, PvP, a global leaderboard, zombie hordes with A* pathfinding, and a hand-written raycaster 3D mode.</p>
-                        <ul class="tags"><li>JavaScript</li><li>Phaser</li><li>Node + ws</li><li>AWS EC2</li></ul>
+                        <p>My portfolio as a multiplayer pixel game. It has live players over WebSockets on EC2, PvP, a global leaderboard, and zombie hordes.</p>
                     </div>
                 </article>
             </div>
@@ -286,40 +289,59 @@
         <!-- ===== Experience ===== -->
         <section id="experience" class="section reveal">
             <h2 class="section-title"><span>02</span> Experience</h2>
-            <ol class="timeline">
-                <li class="c-lime">
-                    <div class="tl-head"><h3>Co-Founder &amp; Engineer · Bloom</h3><span>Sept 2025 – Present</span></div>
-                    <div class="tl-row">
-                        <img class="tl-img contain" src="assets/landing/bloom.webp" alt="Bloom logo" loading="lazy" width="96" height="60">
-                        <p>A smart plant pot that senses light, humidity, soil moisture and temperature and turns them into care guidance. It runs on an ESP32 inside a LiPo-powered enclosure that went through 10+ Fusion 360 iterations. We secured $13.8K in Brown funding: the Startup Fellowship ($10K), a DSI Seed Grant ($3.8K) and a Maker Grant ($500).</p>
+            <ol class="tree">
+                <li class="tree-row">
+                    <span class="tree-when">Summer '27</span>
+                    <div class="leaf r c-red">
+                        <div class="tl-head"><h3>Wireless Software Intern · Rivian and Volkswagen Group Technologies</h3><span>Summer 2027 · incoming</span></div>
+                        <p>Incoming intern on the wireless software team at Rivian and Volkswagen's joint venture.</p>
                     </div>
                 </li>
-                <li class="c-pink">
-                    <div class="tl-head"><h3>Software Engineer · <a href="https://partner.usevibe.net" target="_blank" rel="noopener">Vibe</a></h3><span>Aug 2025 – May 2026</span></div>
-                    <p>Built the proof of concept for an event-booking platform that went on to attract $100K in angel commitments and onboard 2 partner venues. Also built the mobile app with the founding team in TypeScript and Expo.</p>
-                </li>
-                <li class="c-cyan">
-                    <div class="tl-head"><h3>Quadrotor Researcher · Brown UTRA</h3><span>Dec 2025 – May 2026</span></div>
-                    <div class="tl-row">
+                <li class="tree-row">
+                    <span class="tree-when">Dec '25</span>
+                    <div class="leaf l c-teal">
+                        <div class="tl-head"><h3>Officer · <a href="https://brownopensilicon.org" target="_blank" rel="noopener">Brown Open Silicon</a></h3><span>Dec 2025 – Present</span></div>
+                        <p>Built brownopensilicon.org with Next.js, Firebase and Blender. Led the club's first web-dev cohort and its Chipathon team.</p>
+                    </div>
+                    <div class="leaf r c-cyan">
+                        <div class="tl-head"><h3>Quadrotor Researcher · Brown UTRA</h3><span>Dec 2025 – May 2026</span></div>
+                        <div class="tl-row">
                         <img class="tl-img contain" src="assets/landing/utra-wake.webp" alt="3D isosurface of quadrotor downwash" loading="lazy" width="96" height="60">
                         <p>Built a 3D wake model of quadrotor downwash from PIV data in MATLAB. It matched measured velocities to within ~0.001 RMSE using spline and piecewise-Gaussian formulations.</p>
+                        </div>
                     </div>
                 </li>
-                <li class="c-orange">
-                    <div class="tl-head"><h3>Project Lead &amp; SWE Intern · <a href="https://narb.cc" target="_blank" rel="noopener">narb.</a></h3><span>Jun – Nov 2025</span></div>
-                    <p>Promoted to project lead after 3 months. Led narb.cc to over 1,000 monthly active users worldwide on Next.js, React Native, Convex, Clerk, EC2 and Stripe, and coordinated SWEs, mobile devs, designers and founders.</p>
+                <li class="tree-row">
+                    <span class="tree-when">Fall '25</span>
+                    <div class="leaf l c-lime">
+                        <div class="tl-head"><h3>Co-Founder &amp; Engineer · Bloom</h3><span>Sept 2025 – Present</span></div>
+                        <div class="tl-row">
+                        <img class="tl-img contain" src="assets/landing/bloom.webp" alt="Bloom logo" loading="lazy" width="96" height="60">
+                        <p>A smart plant pot that senses light, humidity, soil moisture and temperature and turns them into care guidance. It runs on an ESP32 inside a LiPo-powered enclosure that went through 10+ Fusion 360 iterations. We secured $13.8K in Brown funding: the Startup Fellowship ($10K), a DSI Seed Grant ($3.8K) and a Maker Grant ($500).</p>
+                        </div>
+                    </div>
+                    <div class="leaf r c-pink">
+                        <div class="tl-head"><h3>Software Engineer · <a href="https://partner.usevibe.net" target="_blank" rel="noopener">Vibe</a></h3><span>Aug 2025 – May 2026</span></div>
+                        <p>Built the proof of concept for an event-booking platform that went on to attract $100K in angel commitments and onboard 2 partner venues. Also built the mobile app with the founding team in TypeScript and Expo.</p>
+                    </div>
                 </li>
-                <li class="c-purple">
-                    <div class="tl-head"><h3>AI Researcher · Algoverse</h3><span>May 2025 – Jan 2026</span></div>
-                    <p>Built 12 mock Python APIs, covering Amazon, Gmail, X and others, to benchmark LLM function calling. That included multistep, multiturn and audio tool calls, with automated dataset generation.</p>
+                <li class="tree-row">
+                    <span class="tree-when">Summer '25</span>
+                    <div class="leaf l c-orange">
+                        <div class="tl-head"><h3>Project Lead &amp; SWE Intern · <a href="https://narb.cc" target="_blank" rel="noopener">narb.</a></h3><span>Jun – Nov 2025</span></div>
+                        <p>Promoted to project lead after 3 months. Led narb.cc to over 1,000 monthly active users worldwide on Next.js, React Native, Convex, Clerk, EC2 and Stripe, and coordinated SWEs, mobile devs, designers and founders.</p>
+                    </div>
+                    <div class="leaf r c-purple">
+                        <div class="tl-head"><h3>AI Researcher · Algoverse</h3><span>May 2025 – Jan 2026</span></div>
+                        <p>Built 12 mock Python APIs, covering Amazon, Gmail, X and others, to benchmark LLM function calling. That included multistep, multiturn and audio tool calls, with automated dataset generation.</p>
+                    </div>
                 </li>
-                <li class="c-teal">
-                    <div class="tl-head"><h3>Officer · <a href="https://brownopensilicon.org" target="_blank" rel="noopener">Brown Open Silicon</a></h3><span>Dec 2025 – Present</span></div>
-                    <p>Built brownopensilicon.org with Next.js, Firebase and Blender. Led the club's first web-dev cohort and its Chipathon team.</p>
-                </li>
-                <li class="c-yellow">
-                    <div class="tl-head"><h3>Founder · BruBru LLC</h3><span>Jul 2024 – Jul 2025</span></div>
-                    <p>Turned e-waste into 12 solar-powered fans and 10 power banks made from recovered vape batteries, all given to the homeless community in Central Florida.</p>
+                <li class="tree-row">
+                    <span class="tree-when">2024</span>
+                    <div class="leaf l c-yellow">
+                        <div class="tl-head"><h3>Founder · BruBru LLC</h3><span>Jul 2024 – Jul 2025</span></div>
+                        <p>Turned e-waste into 12 solar-powered fans and 10 power banks made from recovered vape batteries, all given to the homeless community in Central Florida.</p>
+                    </div>
                 </li>
             </ol>
         </section>
@@ -330,8 +352,14 @@
             <div class="about-grid">
                 <div class="about-card c-cyan">
                     <h3>Education</h3>
-                    <p><b>Brown University</b>, B.S. Computer Engineering, expected 2029.</p>
-                    <p><b>Valencia College</b>, A.A., President's List, dual enrollment.</p>
+                    <div class="edu">
+                        <span class="edu-logo"><img src="assets/landing/edu/brown.svg" alt="Brown University shield" loading="lazy" width="40" height="48"></span>
+                        <p><b>Brown University</b>, B.S. Computer Engineering, expected 2029.</p>
+                    </div>
+                    <div class="edu">
+                        <span class="edu-logo"><img src="assets/landing/edu/valencia.svg" alt="Valencia College logo" loading="lazy" width="88" height="12"></span>
+                        <p><b>Valencia College</b>, A.A., President's List, dual enrollment.</p>
+                    </div>
                     <p class="muted-small">First-gen, bilingual (English/Spanish), from Central Florida.</p>
                 </div>
                 <div class="about-card c-pink">
@@ -347,11 +375,7 @@
                 </div>
                 <div class="about-card c-lime">
                     <h3>Toolbox</h3>
-                    <ul class="tags big">
-                        <li>Python</li><li>TypeScript</li><li>C / C++</li><li>Java</li><li>SQL</li>
-                        <li>Next.js</li><li>React Native</li><li>FastAPI</li><li>PyTorch</li><li>Hugging Face</li>
-                        <li>AWS</li><li>GCP</li><li>Docker</li><li>Slurm / HPC</li><li>ESP32</li><li>KiCad</li>
-                    </ul>
+                    <p>Python, TypeScript, C/C++, Java, SQL, Next.js, React Native, FastAPI, PyTorch, Hugging Face, AWS, GCP, Docker, Slurm/HPC, ESP32, KiCad.</p>
                     <p class="muted-small">Certs: Security+, AWS Cloud Practitioner, Azure Fundamentals, Google Cybersecurity.</p>
                 </div>
             </div>
@@ -359,11 +383,8 @@
 
         <!-- ===== Closing CTA ===== -->
         <section class="section closer reveal">
-            <h2>Still scrolling? Go <span class="rainbow">chop something.</span></h2>
-            <p>Every tree, ghost and building in the game opens a project. It takes about 30 seconds and works on your phone.</p>
             <div class="hero-actions center">
                 <a class="btn btn-primary play-link" href="play.html">&#9654; Play Chompixel</a>
-                <a class="btn btn-ghost" href="https://www.linkedin.com/in/bruno-rodriguez-mendez-18723725b/" target="_blank" rel="noopener">Say hi on LinkedIn</a>
             </div>
         </section>
     </main>
@@ -373,6 +394,10 @@
         <a href="https://github.com/brubru6707/bruno-rodriguez-mendez" target="_blank" rel="noopener">Source on GitHub</a>
     </footer>
 
+    <button class="motion-toggle" type="button" aria-pressed="false" title="Stop all animations">
+        <span class="ico" aria-hidden="true"><i></i><i></i></span><span class="lbl">Stop animations</span>
+    </button>
+
     <!-- Phones: résumé + play pinned to the thumb zone -->
     <div class="mobile-dock">
         <a class="btn btn-ghost" data-track="resume" href="https://docs.google.com/document/d/e/2PACX-1vTtgx6EtlFA9VhXyBtbY8kzJ2tJox4MD2sgHUWdA_iKLniR2K2Qv6JH1_AzwVOSxpfbOAKWPkxpMwE0/pub" target="_blank" rel="noopener">Résumé</a>
@@ -380,5 +405,7 @@
     </div>
 
     <script src="src/landing.js" defer></script>
+    <script src="src/scope.js" defer></script>
+    <script type="module" src="src/quirks/index.js"></script>
 </body>
 </html>
