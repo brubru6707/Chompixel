@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Mascot moves — Bruno Rodriguez-Mendez</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#12121f">
+    <link rel="icon" href="/assets/brubru.jpg" type="image/jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/landing.css">
+    <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+        .moves { max-width: 1280px; margin: 0 auto; padding: 22px var(--gutter) 70px; }
+        .moves-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+        .moves-head h1 { font-family: var(--pixel); font-size: clamp(18px, 2.6vw, 26px); line-height: 1.4; margin: 0 0 8px; }
+        .moves-head p { color: var(--muted); margin: 0; max-width: 46em; }
+        .stage {
+            position: relative; aspect-ratio: 16 / 9; max-height: 74vh; width: 100%;
+            border: 3px solid #000; box-shadow: 8px 8px 0 var(--pink);
+            background: radial-gradient(circle at 50% 35%, #3a2f6e, #161129 75%);
+            overflow: hidden;
+        }
+        .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        .stage.lowres canvas { image-rendering: pixelated; }
+        .stage .now {
+            position: absolute; left: 12px; top: 12px; z-index: 2; pointer-events: none;
+            font-family: var(--pixel); font-size: 10px; line-height: 1.5; color: var(--ink);
+            background: var(--yellow); padding: 6px 8px; border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+        }
+        .stage .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 11px; color: var(--muted); }
+        .panel { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 22px; }
+        .box { background: var(--panel); border: 3px solid #000; box-shadow: 6px 6px 0 var(--c); padding: 14px 16px 16px; }
+        .box h2 { font-family: var(--pixel); font-size: 11px; color: var(--c); margin: 0 0 12px; }
+        .move-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .move-grid .chip-btn { min-height: 34px; font-size: 9px; padding: 0 10px; }
+        .move-grid .chip-btn.on { background: var(--c); color: var(--ink); }
+        .group { margin-bottom: 12px; }
+        .group b { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .seg .chip-btn { min-height: 34px; font-size: 9px; padding: 0 10px; }
+        label.slider { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
+        label.slider input { accent-color: var(--lime); width: 100%; }
+        .keys { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.7; }
+        kbd { font-family: var(--pixel); font-size: 8px; color: var(--ink); background: var(--text); padding: 2px 5px; border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+        .back { color: var(--cyan); font-weight: 700; }
+        /* studio mode (?studio): the canvas fills the window, for stills */
+        body.studio .topbar, body.studio .moves-head, body.studio .panel, body.studio .motion-toggle { display: none !important; }
+        body.studio .moves { padding: 0; max-width: none; }
+        body.studio .stage { position: fixed; inset: 0; max-height: none; aspect-ratio: auto; border: 0; box-shadow: none; }
+        body.studio .stage .now { display: none; }
+        @media (max-width: 900px) { .panel { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) {
+            .stage { aspect-ratio: 4 / 5; max-height: 68vh; }
+            body { padding-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="./" aria-label="Back to the portfolio">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Bruno R-M</span>
+        </a>
+        <nav class="topnav" aria-label="Sections"><a href="mascot.html">&larr; Mascot lab</a></nav>
+    </header>
+
+    <main class="moves">
+        <section class="moves-head">
+            <div>
+                <h1><span class="rainbow">Mascot moves</span></h1>
+                <p>The Stick Cat, rigged and animated in code: a skeleton built from the traced drawing, with two-bone IK for planted feet and hands, crossfades between moves, and ears and a tail that lag behind. It roams on its own; press a move to make it do one.</p>
+            </div>
+            <a class="back" href="mascot.html">All six models &rarr;</a>
+        </section>
+
+        <div class="stage" id="stage">
+            <span class="loading" id="loading">LOADING…</span>
+            <div class="now" id="now" hidden></div>
+            <canvas id="view" aria-label="3D playground with the animated stick cat"></canvas>
+        </div>
+
+        <section class="panel">
+            <div class="box c-lime">
+                <h2>Moves</h2>
+                <div id="moves"></div>
+            </div>
+            <div class="box c-cyan">
+                <h2>View</h2>
+                <div class="row seg" role="group" aria-label="Look">
+                    <button type="button" class="chip-btn c-lime on" data-style="smooth" aria-pressed="true">Smooth</button>
+                    <button type="button" class="chip-btn c-cyan" data-style="voxel" aria-pressed="false">Pixelated</button>
+                    <button type="button" class="chip-btn c-pink" data-style="both" aria-pressed="false">Both</button>
+                </div>
+                <div class="row seg">
+                    <button type="button" class="chip-btn c-orange on" id="auto" aria-pressed="true">Auto-roam</button>
+                    <button type="button" class="chip-btn c-purple on" id="follow" aria-pressed="true">Follow cam</button>
+                    <button type="button" class="chip-btn c-cyan" id="lowres" aria-pressed="false">Low-res</button>
+                </div>
+                <label class="slider">Speed <input type="range" id="speed" min="0.1" max="2" step="0.05" value="1"><span id="speed-out">1×</span></label>
+                <p class="keys">
+                    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>C</kbd> crawl<br>
+                    <kbd>J</kbd> punch · <kbd>K</kbd> bite · <kbd>L</kbd> rip · <kbd>Space</kbd> jump<br>
+                    Drag to orbit, scroll to zoom.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="src/mascot/playground.js"></script>
+</body>
+</html>

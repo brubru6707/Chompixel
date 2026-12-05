@@ -20,6 +20,7 @@
   "author": "Bruno Rodriguez-Mendez <brubrurodriguez456@gmail.com>",
   "license": "MIT",
   "scripts": {
+    "dev": "node tools/dev-server.mjs",
     "start": "python3 -m http.server 8731",
     "test": "echo \"No automated tests yet — see CONTRIBUTING.md\" && exit 0"
   },
