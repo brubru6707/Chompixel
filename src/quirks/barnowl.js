@@ -6,6 +6,8 @@
 // "RAT 0.97" box lands on the rat, which startles and bolts.
 // Everything is drawn at a low logical resolution and scaled up pixelated.
 
+import { cvs as sprCvs, fromRows as sprFromRows, outline as sprOutline } from './sprites.js';
+
 const LW = 132; // logical width; height follows the thumbnail's aspect
 
 // The camera node's head, 19x18, in the same three-quarter view as the photo:
@@ -220,7 +222,7 @@ export default function create(root, opts) {
             const tw = Math.floor(r.sniff * 10) % 2;
             body[2] = tw ? '..gggggggggkg.' : '..gggggggggkgp';
         }
-        const legs = r.state === 'run' ? RAT_LEGS[r.frame] : RAT_LEGS[0];
+        const legs = (r.state === 'run' && RAT_LEGS[((r.frame | 0) % 2 + 2) % 2]) || RAT_LEGS[0];
         // dark outline first so the rat reads on any part of the photo
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
             drawSprite(body, RAT_INK, x + ox, y + oy, flip);
@@ -384,6 +386,67 @@ export default function create(root, opts) {
         stop() {
             cancelAnimationFrame(raf); raf = 0;
             if (ro) { ro.disconnect(); ro = null; }
+        },
+        // The card got smashed: the rats scurry out, and the camera node
+        // (the hardware) tumbles out as a loose part.
+        escapees(rect) {
+            if (!rats.length) reset();
+            const k = rect.width / W, ky = rect.height / H;
+            // a rat sprite facing right: tail (6px, waved per frame) + body + legs, inked
+            const ratFrame = (legs, ph) => {
+                const c = sprCvs(23, 8), q = c.getContext('2d');
+                const ox = 7, oy = 1;
+                const dot = (x, y, col) => { q.fillStyle = col; q.fillRect(x, y, 1, 1); };
+                for (let i = 0; i < 6; i++) {
+                    const ty = oy + 3 + Math.round(Math.sin(ph + i * 0.9) * (i > 2 ? 1 : 0.5));
+                    dot(ox + 1 - i - 1, ty + 1, '#120d18'); dot(ox + 1 - i - 1, ty, '#e79aa3');
+                }
+                const rows = [...RAT, legs];
+                const put = (col, dx, dy) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (col[row[i]]) dot(ox + i + dx, oy + j + dy, col[row[i]]); });
+                for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(RAT_INK, dx, dy);
+                put(RAT_COL, 0, 0);
+                return c;
+            };
+            const frames = [ratFrame(RAT_LEGS[0], 0), ratFrame(RAT_LEGS[1], 1.6)];
+            const out = rats.slice(0, 5).map((r) => ({
+                frames, fps: 10, w: 23 * k, h: 8 * ky,
+                x: rect.left + Math.max(10, Math.min(W - 10, r.x + 7)) * k, y: rect.top + (r.lane + 2) * ky,
+                kind: 'scurrier', facing: r.dir,
+            }));
+            const cam = sprOutline(sprFromRows(CAM, CAM_COL), '#0b0a10');
+            // The camera node gets up on its two black gooseneck arms and walks
+            // (src/escapees.js makes it a walker-shooter; indestructible, it's
+            // Bruno's real hardware). 4 walk frames: legs bend and step in turn.
+            const LEG = 11;
+            const walk = [0, 1, 2, 1].map((f) => {
+                const c = sprCvs(cam.width + 4, cam.height + LEG), q = c.getContext('2d');
+                const bob = f === 1 ? 1 : 0;
+                q.drawImage(cam, 2, bob);
+                const hipY = cam.height - 2 + bob;
+                const leg = (hx, phase) => {
+                    // three ribbed segments: hip -> knee -> foot, bending with the step
+                    const kx = hx + (phase > 0 ? 2 : phase < 0 ? -2 : 0), ky2 = hipY + 5;
+                    const fx = hx + (phase > 0 ? 4 : phase < 0 ? -3 : 0), fy = hipY + LEG - 1 - (phase > 0 ? 1 : 0);
+                    const seg = (x0, y0, x1, y1) => {
+                        const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+                        for (let i = 0; i <= n; i++) {
+                            const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n);
+                            q.fillStyle = '#0b0a10'; q.fillRect(x - 1, y, 3, 1);
+                            q.fillStyle = i % 2 ? '#3a3844' : '#24222c'; q.fillRect(x, y, 1, 1);
+                        }
+                    };
+                    seg(hx, hipY, kx, ky2); seg(kx, ky2, fx, fy);
+                    q.fillStyle = '#0b0a10'; q.fillRect(fx - 2, fy, 5, 2);
+                };
+                leg(7, f === 0 ? 1 : f === 2 ? -1 : 0);
+                leg(cam.width - 3, f === 0 ? -1 : f === 2 ? 1 : 0);
+                return c;
+            });
+            const lens = [(2 + 13.5) / walk[0].width, 11 / walk[0].height];
+            out.push({ frames: walk, fps: 8, w: walk[0].width * k * 1.15, h: walk[0].height * ky * 1.15,
+                x: rect.left + (owl ? owl.x + 10 : W - 14) * k, y: rect.top + 22 * ky, kind: 'rigid',
+                owlbot: true, indestructible: true, lens, ir: [(2 + 3.5) / walk[0].width, 9 / walk[0].height] });
+            return out;
         },
     };
 }

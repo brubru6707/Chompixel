@@ -7,6 +7,7 @@
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
 import { StickCat, loadAnalysis, DIM } from '../mascot/rig.js';
 import { Animator } from '../mascot/anims.js';
+import { cvs as sprCvs } from './sprites.js';
 
 const BG = 0x120d24;
 const DOWNSCALE = 2.6;
@@ -292,6 +293,58 @@ export default function create(root, opts = {}) {
             cancelAnimationFrame(raf);
             raf = 0;
             label.style.opacity = '0';
+        },
+        // The card got smashed: the cat walks out, haircut and all. A few walk
+        // frames are rendered through a small transparent renderer, then
+        // everything is put back the way it was.
+        async escapees(rect) {
+            if (!renderer) init();
+            await ready;
+            let cut = nextHair || hair;
+            if (!cut) { cut = newCut(); cat.b.skull.add(cut); nextHair = cut; }
+            const keepScale = cut.scale.x, keepRot = cat.root.rotation.y, keepBg = scene.background;
+            const hidden = [];
+            for (const o of scene.children) if (o !== cat.root && !o.isLight && o.visible) { o.visible = false; hidden.push(o); }
+            const keepScan = scan.visible, keepScis = scis.visible;
+            scan.visible = scis.visible = false;
+            // the hair-thin whiskers would break into stray dark pixels at sprite size
+            const thin = [];
+            cat.root.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.type === 'TubeGeometry' && o.geometry.parameters.radius < 0.012) { o.visible = false; thin.push(o); } });
+            cut.scale.setScalar(1);
+            scene.background = null;
+            const SW = 72, SH = 104;
+            const snapR = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+            snapR.setPixelRatio(1); snapR.setSize(SW, SH, false); snapR.setClearColor(0x000000, 0);
+            snapR.outputColorSpace = THREE.SRGBColorSpace;
+            const cam = new THREE.PerspectiveCamera(30, SW / SH, 0.1, 30);
+            cam.position.set(0.4, 1.7, 6.6); cam.lookAt(0, 1.5, 0);
+            cat.root.rotation.y = 0.95;                   // three-quarter, walking right
+            cat.setEyes(0);
+            const frames = [];
+            try {
+                anim.play('walk', { restart: true, fade: 0.0001 });
+                anim.update(0.0002);
+                const dur = (anim.cur && anim.cur.clip.dur) || 0.9;
+                for (let i = 0; i < 6; i++) {
+                    anim.update(dur / 6);
+                    snapR.render(scene, cam);
+                    const c = sprCvs(SW, SH);
+                    c.getContext('2d').drawImage(snapR.domElement, 0, 0);
+                    frames.push(c);
+                }
+            } finally {
+                anim.play('idle', { restart: true, fade: 0.0001 });
+                anim.update(0.0002);
+                cat.root.rotation.y = keepRot;
+                cut.scale.setScalar(keepScale);
+                scene.background = keepBg;
+                hidden.forEach((o) => { o.visible = true; });
+                scan.visible = keepScan; scis.visible = keepScis;
+                thin.forEach((o) => { o.visible = true; });
+                snapR.dispose(); snapR.forceContextLoss();
+            }
+            const w = Math.max(40, Math.min(84, rect.width * 0.15));
+            return [{ frames, fps: 9, w, h: w * SH / SW, x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.85, kind: 'walker', facing: 1, friendly: true }];
         },
     };
 }

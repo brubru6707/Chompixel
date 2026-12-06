@@ -7,6 +7,31 @@
 // Rendered at a third of the card's resolution, so it reads as pixel art.
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
 
+import { fromRows as sprFromRows, outline as sprOutline, isoCube as sprIsoCube } from './sprites.js';
+
+// A tiny 2D pixel version of the glove (pointing, breadboard + ESP32 on the
+// back, red LED), for when it falls out of a smashed card.
+const GLOVE_ROWS = [
+    '.....GG...........',
+    '....GGGG..........',
+    '....GGGG..........',
+    '....GGGG.GG.......',
+    '....GGGGGGGG......',
+    '.GG.GGGGGGGG.GG...',
+    'GGGGGGGGGGGGGGGG..',
+    'GGGGGGGGGGGGGGGG..',
+    'GGGGWWWWWWWWGGGG..',
+    '.GGGWBBBBBBWGGGG.GG',
+    '.GGGWBBBBRBWGGGGGGG',
+    '.GGGWWWWWWWWGGGGGG.',
+    '.GGGGGyGrGGGGGGGG..',
+    '..GGGGGGGGGGGGGG...',
+    '...GGGGGGGGGGGG....',
+    '...DDDDDDDDDDDD....',
+    '...DdDdDdDdDdDD....',
+];
+const GLOVE_COL = { G: '#8b8b97', D: '#6b6b78', d: '#55555f', W: '#f1eee6', B: '#1a1a22', R: '#ff2a2a', y: '#f2c01e', r: '#e0262b' };
+
 const PALETTE = [0xc6ff33, 0xff4fa3, 0x33d6ff, 0xff9a3c, 0xa37bff, 0xffe14d, 0x2ee6b0];
 const BG = 0x120d24;
 const CELL = 0.5, N = 6, HALF = (N * CELL) / 2, MAX_H = 5;
@@ -530,6 +555,23 @@ export default function create(root, opts = {}) {
             running = false;
             cancelAnimationFrame(raf);
             raf = 0;
+        },
+        // The card got smashed: the blocks it built tumble out (in their real
+        // colors when it has built some), and so does the gray glove.
+        escapees(rect) {
+            const cols = (blocks && blocks.length ? blocks.map((b) => '#' + b.mesh.material.color.getHexString()) : [])
+                .concat(PALETTE.map((c) => '#' + c.toString(16).padStart(6, '0')).sort(() => Math.random() - 0.5));
+            const u = Math.max(18, Math.min(36, rect.width * 0.065));
+            const out = cols.slice(0, 6).map((hex, i) => {
+                const c = sprIsoCube(hex, 7);
+                return { frames: [c], fps: 0, w: u, h: u, x: rect.left + rect.width * (0.3 + 0.08 * i), y: rect.top + rect.height * (0.45 + 0.05 * (i % 3)), kind: 'rigid' };
+            });
+            const glove = sprOutline(sprFromRows(GLOVE_ROWS, GLOVE_COL), '#0b0a10');
+            // The glove doesn't just lie there: it becomes the repair bot that
+            // scours the floor for chunks with a sack and rebuilds what's broken
+            // (src/escapees.js). Indestructible, like the Wyzer turret.
+            out.push({ frames: [glove], fps: 0, w: u * 1.6, h: u * 1.6 * glove.height / glove.width, x: rect.left + rect.width * 0.55, y: rect.top + rect.height * 0.4, kind: 'rigid', rebuilder: true, indestructible: true });
+            return out;
         },
     };
 }

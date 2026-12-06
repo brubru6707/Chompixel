@@ -4,6 +4,8 @@
 // is the finished layout, then split apart into a stack of thin layers, with
 // a label beside each one. Colors are KLayout-style, from BOS layer-themes.ts.
 
+import { cvs as sprCvs } from './sprites.js';
+
 const LAYERS = [
     ['nwell', '00-nwell', '#788C3C'],
     ['active', '01-active', '#3CAA50'],
@@ -216,6 +218,22 @@ export default function create(root, opts = {}) {
             wrap.classList.remove('open');
             hot = -1;
             setLayers(false, false);
+        },
+        // The card got smashed: a handful of the chip's layers come loose and
+        // flutter down like little plates (each its own tinted GDS mask).
+        escapees(rect) {
+            const pickN = layers.slice().sort(() => Math.random() - 0.5).slice(0, 5);
+            const u = Math.max(26, Math.min(52, rect.width * 0.1));
+            return pickN.map((L, n) => {
+                const [, , color] = LAYERS[L.i];
+                const src = L.el.querySelector('canvas');
+                const c = sprCvs(24, 24), q = c.getContext('2d');
+                q.fillStyle = '#0c0e14'; q.fillRect(0, 0, 24, 24);
+                q.fillStyle = color + '2a'; q.fillRect(1, 1, 22, 22);
+                q.imageSmoothingEnabled = true; q.drawImage(src, 1, 1, 22, 22);
+                q.fillStyle = color; q.fillRect(0, 0, 24, 1); q.fillRect(0, 23, 24, 1); q.fillRect(0, 0, 1, 24); q.fillRect(23, 0, 1, 24);
+                return { frames: [c], fps: 0, w: u, h: u, x: rect.left + rect.width * (0.25 + 0.12 * n), y: rect.top + rect.height * (0.3 + Math.random() * 0.4), kind: 'flyer' };
+            });
         },
     };
 }

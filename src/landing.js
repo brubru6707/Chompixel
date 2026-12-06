@@ -53,7 +53,8 @@
         canvas.addEventListener('click', () => go(target === HIGH ? LOW : HIGH));
     }
 
-    const COLORS = ['#c6ff33', '#33d6ff', '#ff4fa3', '#ffe14d', '#ff9a3c', '#a37bff', '#2ee6b0'];
+    // Bruno's colors and their blends: orange, blue, magenta, amber, coral, purple, indigo, red.
+    const COLORS = ['#ff8a2a', '#4f95ff', '#e8409e', '#ffb22e', '#ff5a3c', '#9d62ff', '#6d6bff', '#ff3b52'];
 
     // ---- Hero confetti: colored pixels drifting up behind the hero; they
     // scatter away from the cursor. Paused off-screen / hidden tab. ----
@@ -83,8 +84,12 @@
             const r = conf.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
         });
         hero.addEventListener('pointerleave', () => { mx = my = -999; });
-        const tick = () => {
+        let lastT = 0;
+        const tick = (t) => {
             if (!running) return;
+            // ~30fps is plenty for slow drifting pixels (perf)
+            if (t && t - lastT < (window.__quality === 'low' ? 48 : 31)) { requestAnimationFrame(tick); return; }
+            lastT = t || 0;
             if (window.__motionStill) { cx.clearRect(0, 0, W, H); running = false; return; }
             cx.clearRect(0, 0, W, H);
             for (const b of bits) {
@@ -233,6 +238,60 @@
             window.dispatchEvent(new Event('motionchange'));
             track('landing_motion_toggle', { still: window.__motionStill });
         });
+    }
+
+    // ---- Color theme picker (bottom right). Purple is the original look;
+    // the others re-tint the dark base via html[data-theme]. ----
+    const BAR = { mix: '#0d0a17', red: '#17080c', purple: '#12121f', blue: '#070d22', orange: '#1a0e05' };
+    const swatches = document.querySelectorAll('.theme-picker button');
+    const setTheme = (name, save) => {
+        if (name === 'purple') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', name);
+        swatches.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', BAR[name] || BAR.purple);
+        if (save) { try { localStorage.setItem('theme', name); } catch (e) {} }
+        window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: name } }));
+    };
+    setTheme(document.documentElement.getAttribute('data-theme') || 'purple', false);
+    const ORDER = ['mix', 'red', 'purple', 'blue', 'orange'];
+    swatches.forEach((b) => b.addEventListener('click', () => {
+        // Clicking the active swatch cycles on (phones only show that one).
+        let name = b.dataset.theme;
+        if (b.getAttribute('aria-pressed') === 'true') name = ORDER[(ORDER.indexOf(name) + 1) % ORDER.length];
+        setTheme(name, true);
+        b.blur();
+        track('landing_theme', { theme: name });
+    }));
+
+    // ---- Chompixel trees on the bar above the footer: a little treeline in a
+    // few sizes, spaced irregularly (seeded so it's the same every visit),
+    // re-laid out on resize. ----
+    const footer = document.querySelector('.footer');
+    if (footer) {
+        const row = document.createElement('div');
+        row.className = 'footer-trees';
+        row.setAttribute('aria-hidden', 'true');
+        footer.prepend(row);
+        const plant = () => {
+            row.textContent = '';
+            const W = footer.clientWidth;
+            let seed = 7, x = 6;
+            const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+            while (x < W - 40) {
+                const sc = [2, 2.5, 3][Math.floor(rnd() * 3)];
+                const img = document.createElement('img');
+                img.src = 'assets/tree.png'; img.alt = ''; img.decoding = 'async';
+                img.style.left = Math.round(x) + 'px';
+                img.style.setProperty('--s', sc);
+                img.style.setProperty('--d', (-rnd() * 4.5).toFixed(2) + 's');
+                row.appendChild(img);
+                x += 24 * sc + 6 + rnd() * 46;
+            }
+        };
+        plant();
+        let rt = 0;
+        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(plant, 150); });
     }
 
     // ---- Live "players in the last 24h" pill, from the presence server. Stays

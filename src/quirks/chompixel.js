@@ -8,6 +8,8 @@
 // Sprite frame layout comes from src/utils/helpers.js createAnimations():
 // 0 idle, 1-4 right, 5-8 left, 9-13 up, 14-17 down (13x15 frames).
 
+import { crop as sprCrop, cvs as sprCvs } from './sprites.js';
+
 const FW = 13, FH = 15;          // me / zombie frame size
 const SPR = 2;                    // sprites drawn at 2x internal pixels
 const AXE_W = 12, AXE_H = 15;     // axe.png frames (4)
@@ -366,6 +368,38 @@ export default function create(root, opts = {}) {
             running = false;
             cancelAnimationFrame(raf);
             raf = 0;
+        },
+        // The card got smashed: the hero (with the axe gun) and the zombies
+        // slip out. The hero keeps throwing axes at the zombies on the floor.
+        async escapees(rect) {
+            await load();
+            if (!player) reset();
+            const k = rect.width / W, ky = rect.height / H;
+            const right = [1, 2, 3, 4];
+            const hero = right.map((f) => {
+                const c = sprCvs(FW + 6, FH), q = c.getContext('2d');
+                q.drawImage(me, f * FW, 0, FW, FH, 0, 0, FW, FH);
+                q.fillStyle = '#000'; q.fillRect(9, 7, 9, 4);          // gun outline
+                q.fillStyle = '#b97a4a'; q.fillRect(10, 8, 4, 2);     // stock
+                q.fillStyle = '#8a5531'; q.fillRect(11, 10, 1, 1);    // grip
+                q.fillStyle = '#8ea6b4'; q.fillRect(14, 8, 3, 1);     // barrel
+                return c;
+            });
+            const zf = right.map((f) => sprCrop(zom, f * FW, 0, FW, FH));
+            const axes = [0, 1, 2, 3].map((f) => sprCrop(axe, f * AXE_W, 0, AXE_W, AXE_H));
+            const size = PW * k;                         // full-size sprite on the page
+            const hy = PH * k;
+            const at = (e) => ({ x: rect.left + e.x * k, y: rect.top + e.y * ky });
+            const out = [{ frames: hero, fps: 10, w: size * (FW + 6) / FW, h: hy, ...at(player), kind: 'shooter',
+                facing: player.face === 'left' ? -1 : 1, bullet: axes, bulletSize: [AXE_W * SPR * k * 0.7, AXE_H * SPR * k * 0.7], hp: 5 }];
+            const zs = zombies.length ? zombies : [{ x: W * 0.2, y: H * 0.9 }, { x: W * 0.8, y: H * 0.85 }];
+            for (const z of zs) {
+                const p = at({ x: Math.max(10, Math.min(W - 10, z.x)), y: z.y });
+                out.push({ frames: zf, fps: 6, w: size, h: hy, ...p, kind: 'walker', facing: z.x > player.x ? -1 : 1 });
+            }
+            // a couple more stragglers so the hero has something to do
+            for (let i = 0; i < 2; i++) out.push({ frames: zf, fps: 6, w: size, h: hy, x: rect.left + rand(0.1, 0.9) * rect.width, y: rect.bottom - 6, kind: 'walker', facing: Math.random() < 0.5 ? 1 : -1 });
+            return out;
         },
     };
 }

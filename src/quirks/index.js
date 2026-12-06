@@ -43,16 +43,21 @@ function setup(thumb) {
     return e;
 }
 
+// Load the module and build its instance once (hover or an anvil smash).
+function ensure(e) {
+    if (!e.loading) {
+        e.loading = LOADERS[e.name]()
+            .then((m) => { e.inst = m.default(e.root, { reduceMotion, base: 'assets/quirks/' }); })
+            .catch((err) => { console.warn('[quirk]', e.name, err); });
+    }
+    return e.loading;
+}
+
 async function activate(e) {
     e.want = true;
     if (window.__motionStill) return;
     if (!e.inst) {
-        if (!e.loading) {
-            e.loading = LOADERS[e.name]()
-                .then((m) => { e.inst = m.default(e.root, { reduceMotion, base: 'assets/quirks/' }); })
-                .catch((err) => { console.warn('[quirk]', e.name, err); });
-        }
-        await e.loading;
+        await ensure(e);
         if (!e.inst || !e.want || window.__motionStill) return;
     }
     e.thumb.classList.add('quirk-on');
@@ -110,4 +115,13 @@ window.addEventListener('motionchange', () => {
 window.__quirks = {
     play: (n) => { const e = entries.find((x) => x.name === n); if (e) activate(e); },
     stop: (n) => { const e = entries.find((x) => x.name === n); if (e) deactivate(e); },
+    // The card got smashed by the anvil: its characters slip out (src/escapees.js).
+    // Resolves to the module's sprite descriptors, or [] if it has none.
+    escapees: async (n, rect) => {
+        const e = entries.find((x) => x.name === n);
+        if (!e) return [];
+        await ensure(e);
+        if (!e.inst || typeof e.inst.escapees !== 'function') return [];
+        return (await e.inst.escapees(rect)) || [];
+    },
 };

@@ -7,18 +7,27 @@
     --bg: #120d24;
     --panel: #1d1638;
     --panel-2: #2a2150;
+    --bar: rgba(18, 13, 36, 0.8);       /* topbar / dock glass */
+    --bar-solid: rgba(18, 13, 36, 0.94);
+    /* the five soft glows behind the page */
+    --g1: rgba(232, 64, 158, 0.28); --g2: rgba(79, 149, 255, 0.22); --g3: rgba(157, 98, 255, 0.22);
+    --g4: rgba(255, 138, 42, 0.16); --g5: rgba(255, 90, 60, 0.18);
     --line: #3d3270;
     --text: #f3efff;
     --muted: #b9b0dd;
 
-    --lime: #c6ff33;
-    --pink: #ff4fa3;
-    --cyan: #33d6ff;
-    --orange: #ff9a3c;
-    --purple: #a37bff;
-    --yellow: #ffe14d;
-    --teal: #2ee6b0;
-    --red: #ff5a5a;
+    /* Accent palette: only Bruno's colors (red, orange, blue, purple) and
+       blends of them. The variable names are historical; read them as roles:
+       lime = primary (orange), pink = magenta (red+purple), cyan = blue,
+       orange = coral (red+orange), yellow = amber, teal = indigo (blue+purple). */
+    --lime: #ff8a2a;
+    --pink: #e8409e;
+    --cyan: #4f95ff;
+    --orange: #ff5a3c;
+    --purple: #9d62ff;
+    --yellow: #ffb22e;
+    --teal: #6d6bff;
+    --red: #ff3b52;
     --ink: #120d24;
 
     --c: var(--lime);           /* per-element accent, set by .c-* */
@@ -39,11 +48,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adju
 body {
     margin: 0;
     background:
-        radial-gradient(700px 480px at 92% 2%, rgba(255, 79, 163, 0.30), transparent 65%),
-        radial-gradient(760px 520px at 4% 18%, rgba(51, 214, 255, 0.22), transparent 65%),
-        radial-gradient(800px 600px at 70% 55%, rgba(163, 123, 255, 0.20), transparent 65%),
-        radial-gradient(700px 520px at 10% 85%, rgba(198, 255, 51, 0.14), transparent 65%),
-        radial-gradient(700px 520px at 95% 95%, rgba(255, 154, 60, 0.18), transparent 65%),
+        radial-gradient(700px 480px at 92% 2%, var(--g1), transparent 65%),
+        radial-gradient(760px 520px at 4% 18%, var(--g2), transparent 65%),
+        radial-gradient(800px 600px at 70% 55%, var(--g3), transparent 65%),
+        radial-gradient(700px 520px at 10% 85%, var(--g4), transparent 65%),
+        radial-gradient(700px 520px at 95% 95%, var(--g5), transparent 65%),
         var(--bg);
     background-attachment: fixed;
     color: var(--text);
@@ -105,9 +114,9 @@ img, video { display: block; max-width: 100%; }
 .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
 .btn-primary { background: var(--lime); color: var(--ink); }
-.btn-primary:hover { background: var(--yellow); box-shadow: 6px 6px 0 #000, 0 0 26px rgba(198, 255, 51, 0.55); }
+.btn-primary:hover { background: var(--yellow); box-shadow: 6px 6px 0 #000, 0 0 26px rgba(255, 138, 42, 0.55); }
 .btn-ghost { background: var(--pink); color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,0.35); }
-.btn-ghost:hover { background: #ff6fb6; box-shadow: 6px 6px 0 #000, 0 0 26px rgba(255, 79, 163, 0.5); }
+.btn-ghost:hover { background: #f062b2; box-shadow: 6px 6px 0 #000, 0 0 26px rgba(232, 64, 158, 0.5); }
 .btn-sm { min-height: 38px; padding: 0 14px; font-size: 10px; }
 
 /* ---------- Top bar ---------- */
@@ -116,7 +125,7 @@ img, video { display: block; max-width: 100%; }
     display: flex; align-items: center; gap: 24px;
     padding: 12px var(--gutter);
     padding-top: max(12px, env(safe-area-inset-top));
-    background: rgba(18, 13, 36, 0.8);
+    background: var(--bar);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -141,9 +150,9 @@ img, video { display: block; max-width: 100%; }
 .brand-name { font-family: var(--pixel); font-size: 11px; }
 .topnav { display: flex; gap: 22px; margin-left: auto; }
 .topnav a { text-decoration: none; color: var(--muted); font-weight: 500; }
-.topnav a:nth-child(1):hover { color: var(--lime); }
-.topnav a:nth-child(2):hover { color: var(--cyan); }
-.topnav a:nth-child(3):hover { color: var(--pink); }
+.topnav a:nth-of-type(1):hover { color: var(--lime); }
+.topnav a:nth-of-type(2):hover { color: var(--cyan); }
+.topnav a:nth-of-type(3):hover { color: var(--pink); }
 .topbar-cta { display: flex; gap: 10px; }
 
 /* ---------- Hero ---------- */
@@ -236,7 +245,7 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.cabinet:hover { transform: translate(-3px, -3px) rotate(-0.5deg); box-shadow: 11px 11px 0 #000, 0 0 50px rgba(255, 79, 163, 0.35); }
+.cabinet:hover { transform: translate(-3px, -3px) rotate(-0.5deg); box-shadow: 11px 11px 0 #000, 0 0 50px rgba(232, 64, 158, 0.35); }
 .cabinet-screen {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -501,6 +510,19 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
     color: var(--muted); font-size: 14px;
 }
 .footer a { color: var(--cyan); }
+/* Chompixel's trees (assets/tree.png, 24x30, drawn at 2-3x like the game)
+   standing on the bar above the footer. landing.js places them. */
+.footer { position: relative; }
+.footer-trees { position: absolute; left: 0; right: 0; bottom: calc(100% + 3px); height: 96px; pointer-events: none; }
+.footer-trees img {
+    position: absolute; bottom: 0; width: calc(24px * var(--s, 3)); height: calc(30px * var(--s, 3));
+    image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated;
+    transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.still) .footer-trees img { animation: treeSway 4.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+}
+@keyframes treeSway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 
 /* Scroll-in reveal (JS adds .in; without JS everything is simply visible) */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
@@ -517,8 +539,11 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
 
 /* Bottom-right "stop animations" switch. html.still freezes every CSS
    animation/transition; landing.js and the quirks stop their canvases. */
-.motion-toggle {
+.corner-controls {
     position: fixed; right: 16px; bottom: 16px; z-index: 70;
+    display: flex; align-items: center; gap: 10px;
+}
+.motion-toggle {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 38px; padding: 0 12px;
     font-family: var(--pixel); font-size: 9px; color: var(--text);
@@ -590,14 +615,18 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
         display: flex; gap: 10px;
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
         padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(18, 13, 36, 0.94);
+        background: var(--bar-solid);
         border-top: 4px solid var(--pink);
         transform: translateY(110%);
         transition: transform .25s ease;
     }
     .mobile-dock.show { transform: none; }
-    .motion-toggle { right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 0 10px; transition: bottom .25s ease; }
-    body:has(.mobile-dock.show) .motion-toggle { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .corner-controls { right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; transition: bottom .25s ease; }
+    body:has(.mobile-dock.show) .corner-controls { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .motion-toggle { padding: 0 10px; }
+    .theme-picker { padding: 5px; }
+    .theme-picker button { width: 22px; height: 22px; }
+    .theme-picker button[aria-pressed="false"] { display: none; }
     .motion-toggle .lbl { display: none; }
     .mobile-dock .btn { flex: 1; }
 }
@@ -621,7 +650,7 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
     --ch1: var(--yellow); --ch2: var(--cyan); --ch3: var(--pink);
     display: block; width: 100%; max-width: 460px;
     padding: 6px 8px 8px;
-    background: #2a2150;
+    background: var(--panel-2);
     border: 3px solid #000;
     box-shadow: 5px 5px 0 #000;
     font-family: var(--pixel); font-weight: 400;
@@ -691,3 +720,360 @@ h1 .rainbow { text-shadow: none; filter: drop-shadow(4px 4px 0 #000); }
 @media (max-width: 360px) {
     .scope-tb { display: none; }
 }
+
+/* ---------- Stick Cat desktop pet (src/cat2d.js): a 3D cat on the 2D page ---------- */
+.cat3d {
+    position: fixed; left: 0; top: 0; pointer-events: none; z-index: 58; will-change: transform;
+    /* a thin light rim + soft drop shadow so it reads on every theme (red too) and on light cards */
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
+}
+.cat3d-fx { position: fixed; inset: 0; pointer-events: none; z-index: 59; overflow: hidden; }
+.cat3d-fx > * { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+.cat3d-bubble {
+    font: 9px/1 "Press Start 2P", monospace; color: #120d24; background: #fff;
+    padding: 7px 8px; border: 2px solid #000; box-shadow: 3px 3px 0 #000; white-space: nowrap;
+}
+.cat3d-bubble::after {
+    content: ''; position: absolute; left: var(--tail, 50%); bottom: -8px; width: 6px; height: 6px; margin-left: -3px;
+    background: #fff; border: 2px solid #000; border-top: 0; border-left-width: 2px;
+}
+.cat3d-shadow { height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0)); }
+.cat3d-stars i, .cat3d-zzz i { position: absolute; left: 0; top: 0; font-style: normal; }
+.cat3d-stars i { color: var(--yellow); font-size: 13px; text-shadow: 1px 1px 0 #000; }
+.cat3d-zzz i { font: 10px "Press Start 2P", monospace; color: var(--cyan); text-shadow: 1px 1px 0 #000; }
+.cat3d-lines {
+    width: 4px; box-shadow: none;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0 14px, transparent 14px 32px);
+    outline: 0; transform-origin: top;
+}
+.cat3d-lines::before, .cat3d-lines::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; background: inherit; }
+.cat3d-lines::before { left: -26px; top: 10px; } .cat3d-lines::after { left: 30px; top: -6px; }
+html.cat-hover, html.cat-hover * { cursor: grab !important; }
+html.cat-drag, html.cat-drag * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* ---------- Color themes ----------
+   Same neon accents everywhere; the theme re-tints the dark base (background,
+   panels, lines, muted text) and the glows. Purple is the original look.
+   html[data-theme] is set early in <head> from localStorage.theme. */
+/* "mix": all four dark tints at once (the default). Each corner glow is one
+   color, deep and saturated, over a neutral near-black base. */
+html[data-theme="mix"] {
+    --bg: #0d0a17; --panel: #1b1430; --panel-2: #271c44; --line: #3d2d66; --muted: #c4b8e0; --ink: #0d0a17;
+    --bar: rgba(13, 10, 23, 0.8); --bar-solid: rgba(13, 10, 23, 0.94);
+    --g1: rgba(40, 95, 255, 0.34);   /* top right: dark blue */
+    --g2: rgba(215, 35, 60, 0.32);   /* top left: dark red */
+    --g3: rgba(130, 60, 255, 0.28);  /* middle: dark purple */
+    --g4: rgba(255, 120, 30, 0.26);  /* bottom left: dark orange */
+    --g5: rgba(60, 80, 255, 0.24);   /* bottom right: blue again, so red/orange/blue/purple all show */
+}
+html[data-theme="red"] {
+    --bg: #17080c; --panel: #2a0f16; --panel-2: #3d1620; --line: #64222f; --muted: #e6b4bb; --ink: #17080c;
+    --bar: rgba(23, 8, 12, 0.8); --bar-solid: rgba(23, 8, 12, 0.94);
+    --g1: rgba(255, 60, 60, 0.30); --g2: rgba(232, 64, 158, 0.20); --g3: rgba(200, 30, 50, 0.24);
+    --g4: rgba(255, 154, 60, 0.14); --g5: rgba(255, 90, 90, 0.22);
+}
+html[data-theme="blue"] {
+    --bg: #070d22; --panel: #0f1a3a; --panel-2: #172650; --line: #26397a; --muted: #adc0ea; --ink: #070d22;
+    --bar: rgba(7, 13, 34, 0.8); --bar-solid: rgba(7, 13, 34, 0.94);
+    --g1: rgba(51, 120, 255, 0.30); --g2: rgba(79, 149, 255, 0.24); --g3: rgba(80, 90, 255, 0.22);
+    --g4: rgba(46, 230, 176, 0.12); --g5: rgba(51, 150, 255, 0.20);
+}
+html[data-theme="orange"] {
+    --bg: #1a0e05; --panel: #2c1809; --panel-2: #3f230f; --line: #6a3a17; --muted: #ecc7a2; --ink: #1a0e05;
+    --bar: rgba(26, 14, 5, 0.8); --bar-solid: rgba(26, 14, 5, 0.94);
+    --g1: rgba(255, 154, 60, 0.30); --g2: rgba(255, 225, 77, 0.16); --g3: rgba(255, 110, 40, 0.22);
+    --g4: rgba(255, 90, 90, 0.14); --g5: rgba(255, 170, 60, 0.22);
+}
+.theme-picker {
+    display: flex; gap: 6px; padding: 6px;
+    background: var(--panel); border: 3px solid #000; box-shadow: 3px 3px 0 #000;
+}
+.theme-picker button {
+    width: 20px; height: 20px; padding: 0; cursor: pointer;
+    background: var(--sw); border: 2px solid #000;
+    transition: transform .08s ease;
+}
+.theme-picker button:hover { transform: translate(-1px, -1px); }
+.theme-picker button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+.theme-picker button[data-theme="mix"] {
+    background: conic-gradient(#d8263a 0 25%, #2f6bff 0 50%, #ff8a1f 0 75%, #7a4dff 0);
+}
+
+/* ---------- Anvil (src/anvil.js) ----------
+   A 3D anvil parked next to "Work" (next to the projects title on phones).
+   Drag it, throw it, and it smashes what it lands on into shards cut from
+   the element's own DOM; they fly back and snap together a few seconds later. */
+.topnav { align-items: center; }
+.anvil-home { display: inline-block; flex: none; width: 34px; height: 22px; vertical-align: middle; }
+.anvil-home-m { display: none; }
+.anvil-canvas {
+    position: fixed; left: 0; top: 0; z-index: 66;
+    pointer-events: none; transform-origin: 50% 50%; will-change: transform;
+    opacity: 0; transition: opacity .3s ease;
+    /* hard black outline + the site's chunky offset shadow, from the alpha */
+    filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(3px 3px 0 rgba(0, 0, 0, .8));
+}
+.anvil-canvas.ready { opacity: 1; }
+html.anvil-hover, html.anvil-hover * { cursor: grab !important; }
+html.anvil-dragging, html.anvil-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.anvil-shards { position: fixed; inset: 0; z-index: 64; pointer-events: none; overflow: hidden; }
+.anvil-shard {
+    position: absolute !important; margin: 0 !important; right: auto !important; bottom: auto !important;
+    pointer-events: none !important; transition: none !important; animation: none !important;
+    visibility: visible !important; opacity: 1 !important;
+    overflow: hidden; contain: layout style paint;
+}
+.anvil-shard-in {
+    position: absolute !important; margin: 0 !important; right: auto !important; bottom: auto !important;
+    pointer-events: none !important; transition: none !important; animation: none !important;
+    visibility: visible !important; opacity: 1 !important; transform: none !important;
+}
+.anvil-pop {
+    position: fixed; z-index: 67; pointer-events: none; white-space: nowrap;
+    font-family: var(--pixel); font-size: 18px;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+}
+.anvil-bit { position: fixed; z-index: 65; pointer-events: none; box-shadow: 1px 1px 0 rgba(0,0,0,.6); }
+.anvil-flash { position: fixed; z-index: 65; pointer-events: none; background: #fff; mix-blend-mode: screen; }
+.anvil-snap { animation: anvilSnap .36s steps(4); }
+@keyframes anvilSnap { 0% { transform: scale(1.06); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+@media (max-width: 640px) {
+    .anvil-home-m { display: inline-block; width: 32px; height: 21px; margin-left: 10px; vertical-align: -2px; }
+    .anvil-pop { font-size: 14px; }
+}
+/* electricity (anvil on the oscilloscope) */
+.anvil-fx { position: fixed; left: 0; top: 0; z-index: 67; pointer-events: none; display: none; }
+.anvil-zapflash { position: fixed; inset: 0; z-index: 66; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgba(220, 245, 255, .9), rgba(51, 214, 255, .35) 60%, transparent); mix-blend-mode: screen; }
+.scope.scope-zap { animation: scopeZap 1.05s steps(1) both; }
+@keyframes scopeZap {
+    0%   { transform: translate(3px, -2px); filter: brightness(2.2) hue-rotate(40deg); }
+    8%   { transform: translate(-4px, 1px) skewX(4deg); filter: brightness(0.6) saturate(2.5); }
+    16%  { transform: translate(2px, 3px); filter: brightness(1.8) hue-rotate(-60deg) contrast(1.6); }
+    24%  { transform: translate(-2px, -1px) skewX(-3deg); filter: brightness(0.35); }
+    32%  { transform: translate(1px, 0); filter: brightness(1.6) hue-rotate(90deg); }
+    44%  { transform: translate(-1px, 1px); filter: brightness(0.8); }
+    56%  { transform: none; filter: brightness(1.4) contrast(1.4); }
+    70%  { transform: translate(1px, 0); filter: brightness(0.7); }
+    84%  { transform: none; filter: brightness(1.2); }
+    100% { transform: none; filter: none; }
+}
+
+/* ---------- Reset (bottom-left) ----------
+   Fires 'site:reset': the anvil's wreckage flies back, the anvil goes home,
+   the cat and friends reset themselves. Mirrors .corner-controls. */
+.site-reset {
+    position: fixed; left: 16px; bottom: 16px; z-index: 70;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 38px; padding: 0 12px;
+    font-family: var(--pixel); font-size: 9px; color: var(--text);
+    background: var(--panel); border: 3px solid #000; box-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+}
+.site-reset:hover { background: var(--panel-2); color: var(--lime); }
+.site-reset:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+@media (max-width: 640px) {
+    .site-reset { left: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 0 10px; transition: bottom .25s ease; }
+    body:has(.mobile-dock.show) .site-reset { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Chomper (src/chomper.js) ----------
+   Triple-click the hero photo: it tears open a Pac-Man jaw and eats the page.
+   The sprite is a tiny canvas scaled up pixelated; the empty frame it leaves
+   behind is .chomper-slot. */
+#avatar.chomper-gone { visibility: hidden; }
+.chomper-slot {
+    position: absolute; z-index: 1; display: none; pointer-events: none;
+    border: 4px solid #000;
+    box-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--cyan), inset 0 0 18px rgba(0, 0, 0, .9);
+    background:
+        linear-gradient(135deg, transparent 44%, rgba(255, 59, 82, .55) 45% 48%, transparent 49%) 0 0 / 100% 100%,
+        linear-gradient(135deg, transparent 54%, rgba(255, 59, 82, .45) 55% 57%, transparent 58%) 0 0 / 100% 100%,
+        linear-gradient(135deg, transparent 63%, rgba(255, 59, 82, .35) 64% 66%, transparent 67%) 0 0 / 100% 100%,
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 4px),
+        #07050d;
+}
+.chomper-slot.on { display: block; }
+.chomper {
+    position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; display: none;
+    image-rendering: pixelated; will-change: transform; transform-origin: 50% 50%;
+    filter: drop-shadow(3px 3px 0 var(--pink)) drop-shadow(3px 3px 0 var(--cyan));
+}
+.chomper.on { display: block; }
+.chomper.hungry { filter: drop-shadow(3px 3px 0 var(--pink)) drop-shadow(3px 3px 0 var(--cyan)) drop-shadow(0 0 10px rgba(255, 20, 50, .75)); }
+html.chomper-hover, html.chomper-hover * { cursor: grab !important; }
+html.chomper-drag, html.chomper-drag * { cursor: grabbing !important; user-select: none !important; }
+.chomper-fx { position: fixed; left: 0; top: 0; z-index: 62; pointer-events: none; display: none; image-rendering: pixelated; }
+.chomper-spat { z-index: 63 !important; pointer-events: none !important; transform-origin: 50% 50%; will-change: transform; }
+.chomper-pop {
+    position: fixed; z-index: 68; pointer-events: none; white-space: nowrap;
+    font-family: var(--pixel); font-size: 13px;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+.chomper-pop.big { font-size: 20px; }
+
+/* ---------- Lava ----------
+   A 3D lava bucket parked next to the anvil (src/lava.js). Drag it; hold it
+   still to pour. Lava pools at the bottom and melts what it touches. */
+.lava-home { display: inline-block; flex: none; width: 24px; height: 24px; margin-right: -8px; vertical-align: middle; }
+.lava-home-m { display: none; }
+@media (max-width: 640px) {
+    .lava-home-m { display: inline-block; width: 22px; height: 22px; margin-left: 6px; margin-right: 0; vertical-align: -2px; }
+}
+.lava-bucket {
+    position: fixed; left: 0; top: 0; z-index: 66;
+    pointer-events: none; transform-origin: 50% 50%; will-change: transform;
+    opacity: 0; transition: opacity .3s ease;
+    filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(0 0 6px rgba(255, 110, 20, .55));
+}
+.lava-bucket.ready { opacity: 1; }
+html.lava-hover, html.lava-hover * { cursor: grab !important; }
+html.lava-dragging, html.lava-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.lava-canvas {
+    position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 64;
+    pointer-events: none; image-rendering: pixelated;
+}
+.lava-hot {
+    animation: lavaHot .55s steps(6) forwards;
+}
+@keyframes lavaHot {
+    0% { filter: none; }
+    100% { filter: sepia(.9) saturate(3.2) hue-rotate(-18deg) brightness(1.18); box-shadow: 0 0 0 3px #ff6a10, 0 0 26px rgba(255, 106, 16, .8); }
+}
+.lava-melt { position: fixed; z-index: 63; pointer-events: none; overflow: visible; }
+.lava-melt.melting { filter: sepia(1) saturate(3.6) hue-rotate(-20deg) brightness(1.2); transition: filter 1s ease; }
+.lava-strip {
+    position: absolute; top: 0; overflow: hidden; transform-origin: 50% 0;
+    will-change: transform, opacity;
+}
+.lava-strip-in {
+    position: absolute !important; margin: 0 !important; right: auto !important; bottom: auto !important;
+    pointer-events: none !important; transition: none !important; animation: none !important;
+    visibility: visible !important; opacity: 1 !important; transform: none !important;
+}
+.lava-reform { animation: lavaReform .7s cubic-bezier(.2, 1.4, .4, 1); transform-origin: 50% 100%; }
+@keyframes lavaReform {
+    0% { transform: scaleY(.15); filter: sepia(1) saturate(3) hue-rotate(-20deg) brightness(1.6); opacity: .3; }
+    100% { transform: none; filter: none; opacity: 1; }
+}
+.lava-anvil-heat {
+    position: fixed; z-index: 67; pointer-events: none; display: none;
+    background: radial-gradient(ellipse at 50% 80%, rgba(255, 80, 20, .85), rgba(255, 40, 10, .35) 55%, transparent 75%);
+    mix-blend-mode: screen;
+}
+.lava-anvil-lip {
+    position: fixed; z-index: 67; pointer-events: none; display: none;
+    background: linear-gradient(#ffe58a 0 2px, #ff9a1f 2px 5px, #e0430d 5px);
+    border-radius: 40% 40% 0 0 / 6px 6px 0 0;
+    box-shadow: 0 -4px 10px rgba(255, 110, 20, .5);
+}
+
+/* ---------- Cars ----------
+   The Rivian/VW Experience leaf IS the garage: src/cars.js builds a pixel
+   roll-up door into its left edge (.gdoor, --open: 0..1) and insets the leaf's
+   text (.has-door) so the door never covers it. Low-poly 3D cars drive out of
+   the box through the door and roam the page in one shared fixed WebGL canvas. */
+.leaf.has-door { --door-w: 62px; padding-left: calc(var(--door-w) + 24px); }
+.gdoor {
+    --open: 0;
+    position: absolute; left: 0; top: 0; bottom: 0; width: var(--door-w); z-index: 2;
+    display: block; cursor: pointer; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.gdoor:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.gdoor-frame {
+    /* the opening, framed in the leaf's accent (red) */
+    position: absolute; left: 6px; right: 6px; top: 10px; bottom: 0;
+    background: #07050d; border: 4px solid var(--c); border-bottom: 0;
+    box-shadow: inset 0 4px 0 #000, 2px 0 0 #000;
+    overflow: visible;   /* the door swings out past the frame */
+}
+.gdoor-frame::before {
+    /* the door's roll housing across the top of the opening */
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 2;
+    background: linear-gradient(#4a4f5e, #2a2d38); border-bottom: 1px solid #000;
+}
+.gdoor-light {
+    position: absolute; inset: 0; opacity: var(--open); overflow: hidden;
+    background:
+        radial-gradient(90% 70% at 100% 85%, rgba(255, 214, 140, .95), rgba(255, 138, 42, .4) 55%, transparent 85%),
+        linear-gradient(#24160c, #0e0805);
+}
+.gdoor-door {
+    /* one flat door hinged at its TOP-LEFT corner: opening swings it up and
+       out to the LEFT, away from the box (a rotation, not a vertical roll-up) */
+    position: absolute; left: 0; right: 0; top: 5px; bottom: 0;
+    z-index: 3;
+    transform-origin: 0 0;
+    transform: rotate(calc(var(--open) * 97deg));
+    filter: brightness(calc(1 - var(--open) * 0.25));
+    box-shadow: inset 2px 0 0 rgba(255,255,255,.35), inset -2px 0 0 rgba(0,0,0,.25), 3px 3px 0 rgba(0,0,0,calc(var(--open) * .6));
+    /* flat: one light slab with three thin panel seams, a soft top-lit shade */
+    background:
+        linear-gradient(#7d8394, #7d8394) 0 25% / 100% 2px no-repeat,
+        linear-gradient(#7d8394, #7d8394) 0 50% / 100% 2px no-repeat,
+        linear-gradient(#7d8394, #7d8394) 0 75% / 100% 2px no-repeat,
+        linear-gradient(#d9dce5, #c3c7d3);
+    border: 2px solid #000;
+}
+.gdoor-door::after {
+    /* thin hazard strip along the door's bottom rail */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: repeating-linear-gradient(45deg, #ffb22e 0 4px, #111 4px 8px);
+    border-top: 1px solid #000;
+}
+.gdoor-handle {
+    position: absolute; left: 50%; bottom: 7px; width: 14px; height: 3px; margin-left: -7px;
+    background: #2a2d38; border: 1px solid #000;
+}
+.gdoor-glow {
+    /* warm light spilling out of the box over the branch */
+    position: absolute; right: 100%; bottom: -4px; width: 78px; height: 70%; pointer-events: none;
+    background: radial-gradient(100% 60% at 100% 85%, rgba(255, 200, 120, .5), transparent 72%);
+    opacity: var(--open); mix-blend-mode: screen;
+}
+.gdoor.rattle .gdoor-door { animation: none; }
+@keyframes garageRattle { 0% { translate: -1px 0; } 100% { translate: 1px 0; } }
+.gdoor-door.nudge { animation: garageNudge .3s steps(3); }
+@keyframes garageNudge { 0%, 100% { translate: 0 0; } 33% { translate: -2px 1px; } 66% { translate: 2px 0; } }
+.gdoor:not(.is-open):hover .gdoor-door { filter: brightness(1.08); }
+
+.cars-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 66; }
+.cars-fx { position: fixed; inset: 0; pointer-events: none; z-index: 67; overflow: hidden; }
+.cars-fx > span { position: absolute; display: block; }
+/* the Chompixel explosion sprite: 4 frames × 34×40 at 8fps */
+.car-boom {
+    background: url(../explosive.png) 0 0 / 400% 100% no-repeat;
+    image-rendering: pixelated;
+    animation: carBoom .5s steps(4) forwards;
+}
+@keyframes carBoom { from { background-position: 0 0; } to { background-position: 133.333% 0; } }
+.car-smoke {
+    width: 16px; height: 16px; background: rgba(60, 56, 70, .75); border: 2px solid rgba(0,0,0,.5);
+    animation: carSmoke 1.6s ease-out var(--d, 0s) forwards; opacity: 0;
+}
+@keyframes carSmoke { 0% { opacity: .9; transform: translate(0,0) scale(.6); } 100% { opacity: 0; transform: translate(var(--dx), -70px) scale(2.2); } }
+.car-dust { width: 5px; height: 5px; background: #c9b8a0; animation: carDust .7s ease-out forwards; }
+@keyframes carDust { to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.car-pop {
+    transform: translateX(-50%); font: 13px/1 var(--pixel); color: #ffb22e; white-space: nowrap;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; animation: carPop 1.1s ease-out forwards;
+}
+@keyframes carPop { 0% { opacity: 0; translate: 0 6px; scale: .6; } 15% { opacity: 1; scale: 1.25; } 30% { scale: 1; } 100% { opacity: 0; translate: 0 -26px; } }
+.car-scorch {
+    width: 92px; height: 18px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(10, 6, 4, .75), rgba(40, 20, 10, .35) 60%, transparent);
+    animation: carScorch 6.2s ease-in forwards;
+}
+@keyframes carScorch { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.car-poof { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.8), transparent); animation: carDust .6s ease-out forwards; --dx: 0px; --dy: -20px; }
+html.car-grab, html.car-grab * { cursor: grab !important; }
+html.car-dragging, html.car-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+html.still .gdoor-door { animation: none !important; }
+@media (max-width: 640px) {
+    .leaf.has-door { --door-w: 48px; padding-left: calc(var(--door-w) + 16px); }
+    .gdoor-frame { left: 4px; right: 4px; top: 8px; border-width: 3px; }
+}
+
+/* room for the footer treeline under the closing Play button */
+.section.closer { padding-bottom: 136px; }
+@media (max-width: 640px) { .section.closer { padding-bottom: 120px; } .footer-trees { height: 76px; } }
