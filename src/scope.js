@@ -1,13 +1,17 @@
-// Hero name as an oscilloscope: three channels, each a beam that writes one
-// word (CH1 "Bruno", CH2 "Rodriguez-", CH3 "Mendez") as a vector stroke
-// riding on a noisy baseline. Drawn into a low-res canvas that CSS scales up
-// with image-rendering: pixelated, so the phosphor glow comes out chunky.
+// Hero name as an oscilloscope in X-Y mode. There's no timebase and no sweep:
+// each word is a vector figure the beam keeps retracing, driven by an X and a
+// Y signal (three X-Y pairs, one per word: "Bruno", "Rodriguez-", "Mendez").
+// Like a real X-Y display without Z-axis blanking, you can faintly see the
+// beam's jumps between letters and its retrace back to the start; corners
+// glow a little hotter because the beam slows there. On load each channel
+// starts as a Lissajous figure (what a pair of sine generators draws) and
+// morphs into its word.
 //
-// Letters are single-stroke paths in a tiny vector font (units: baseline y=0,
-// x-height 4, cap height 6, descender -2). Pen-up moves between strokes are
-// "blanked" (Z-axis off), like a real XY display, so you don't see retrace.
-// Plain script, no modules. Honors prefers-reduced-motion and the page's
-// "stop animations" switch (window.__motionStill + 'motionchange' event).
+// Drawn into a low-res canvas that CSS scales up with image-rendering:
+// pixelated, so the phosphor glow comes out chunky. Letters are single-stroke
+// paths in a tiny vector font (baseline y=0, x-height 4, cap height 6,
+// descender -2). Plain script, no modules. Honors prefers-reduced-motion and
+// the page's "stop animations" switch (window.__motionStill + 'motionchange').
 (function () {
     const root = document.querySelector('.scope');
     if (!root) return;
@@ -45,103 +49,113 @@
     const wordWidth = (w) => [...w].reduce((a, c) => a + FONT[c].w, 0) + SPACE * (w.length - 1);
 
     // ---------------- channels ----------------
-    // Screen is 10 x 8 divisions. Words are left-aligned at the trigger point
-    // X0; one font scale for all three so they read as one name.
+    // Screen is 10 x 8 divisions; each word is centered horizontally (X-Y
+    // figures sit around the screen's origin). One font scale for all three.
     const DIV_X = 10, DIV_Y = 8;
-    const X0 = 0.55;
     const CHANNELS = [
-        { word: 'Bruno', color: [255, 225, 77], base: 2.25 },       // CH1 yellow
-        { word: 'Rodriguez-', color: [51, 214, 255], base: 4.8 },  // CH2 cyan
-        { word: 'Mendez', color: [255, 79, 163], base: 7.35 },     // CH3 magenta
+        { word: 'Bruno', color: [255, 178, 46], base: 2.25, liss: [3, 2, 0.5] },       // XY1 amber
+        { word: 'Rodriguez-', color: [79, 149, 255], base: 4.8, liss: [2, 3, 0.6] },  // XY2 blue
+        { word: 'Mendez', color: [232, 64, 158], base: 7.35, liss: [3, 4, 0.2] },     // XY3 magenta
     ];
     const UNIT = 8.95 / wordWidth('Rodriguez-'); // divisions per font unit
 
-    // Build each channel's trace as a list of runs: { pts:[[x,y]...] in
-    // divisions (y down), noisy:bool }. Consecutive runs are joined by a
-    // blanked move unless the beam is already there.
-    function buildTrace(ch) {
-        const runs = [];
-        const toDiv = (x, ux, uy) => [X0 + (x + ux) * UNIT, ch.base - uy * UNIT];
+    // A channel's figure: its strokes in order, in divisions (y down). Between
+    // strokes, and from the last stroke back to the first, the beam jumps.
+    function buildFigure(ch) {
+        const ww = wordWidth(ch.word) * UNIT;
+        const x0 = (DIV_X - ww) / 2;
+        const strokes = [];
         let x = 0;
-        const letters = [];
         for (const c of ch.word) {
             const g = FONT[c];
-            letters.push(g.s.map((poly) => poly.map(([px, py]) => toDiv(0, x + px, py))));
+            for (const poly of g.s) strokes.push(poly.map(([px, py]) => [x0 + (x + px) * UNIT, ch.base - py * UNIT]));
             x += g.w + SPACE;
         }
-        const endX = X0 + (x - SPACE) * UNIT;
-        // lead-in baseline (noisy) from the left edge to the first stroke
-        const first = letters[0][0][0];
-        runs.push({ pts: [[0, ch.base], [first[0], ch.base]], noisy: true });
-        let cur = [first[0], ch.base];
-        for (const strokes of letters) {
-            for (const poly of strokes) {
-                const p0 = poly[0];
-                const onBase = Math.abs(p0[1] - ch.base) < 1e-3 && Math.abs(cur[1] - ch.base) < 1e-3;
-                // Beam rides the baseline between letters when both ends sit on it.
-                if (onBase && p0[0] > cur[0] + 1e-3) runs.push({ pts: [cur, p0], noisy: true, link: true });
-                runs.push({ pts: poly, noisy: false, blankBefore: !onBase });
-                cur = poly[poly.length - 1];
-            }
-        }
-        // lead-out: drop to baseline (blanked if not there) and run to the right edge
-        // (skipped when the word nearly fills the screen: a stub of baseline
-        // after "Rodriguez-" just reads as a stray underscore)
-        const tailStart = [Math.max(cur[0], endX) + 0.12, ch.base];
-        if (DIV_X - tailStart[0] > 0.8) {
-            if (Math.abs(cur[1] - ch.base) < 1e-3) runs.push({ pts: [cur, [DIV_X, ch.base]], noisy: true });
-            else runs.push({ pts: [tailStart, [DIV_X, ch.base]], noisy: true, blankBefore: true });
-        }
-        return runs;
+        return { strokes, cx: DIV_X / 2, cy: ch.base - 2 * UNIT, ax: ww / 2, ay: 4.2 * UNIT };
     }
 
     // ---------------- sizing ----------------
-    let W = 0, H = 0, PX = 2, dw = 0, dh = 0; // internal px, css px per internal px, px per div
+    let W = 0, H = 0, PX = 2, dw = 0, dh = 0;
     let bg = null;
     let traces = [];
 
-    // Resample runs into internal-pixel points with cumulative arc length,
-    // so the beam can travel at constant speed and noise can be per-pixel.
-    function sample(runs) {
-        const out = []; // {x,y,s,draw,noisy}
+    // Resample a figure into internal-pixel points with cumulative "beam time"
+    // (arc length; jumps count at 1/6 since the beam slews across them fast).
+    // Each point knows whether the segment ending there is a stroke or a jump,
+    // and whether it is a corner (beam dwells → brighter).
+    function sample(fig) {
+        const pts = [];
         let s = 0, last = null;
-        for (const r of runs) {
-            const pts = r.pts.map(([x, y]) => [x * dw, y * dh]);
-            for (let i = 0; i < pts.length; i++) {
-                const p = pts[i];
-                if (i === 0) {
-                    // jumps (blanked) cost no beam time; continuous joins do
-                    if (last && !r.blankBefore) s += Math.hypot(p[0] - last.x, p[1] - last.y);
-                    out.push({ x: p[0], y: p[1], s, draw: false, noisy: r.noisy });
-                    last = out[out.length - 1];
-                    continue;
-                }
-                const a = pts[i - 1];
-                const len = Math.hypot(p[0] - a[0], p[1] - a[1]);
-                const n = Math.max(1, Math.ceil(len / (r.noisy ? 1 : 0.75)));
-                for (let k = 1; k <= n; k++) {
-                    const t = k / n;
-                    s += len / n;
-                    out.push({ x: a[0] + (p[0] - a[0]) * t, y: a[1] + (p[1] - a[1]) * t, s, draw: true, noisy: r.noisy });
-                }
-                last = out[out.length - 1];
+        const push = (x, y, kind, corner) => {
+            if (last) s += Math.hypot(x - last.x, y - last.y) * (kind === 'jump' ? 1 / 6 : 1);
+            last = { x, y, s, kind, corner };
+            pts.push(last);
+        };
+        const seg = (a, b, kind) => {
+            const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            const n = Math.max(1, Math.ceil(len / (kind === 'jump' ? 3 : 0.75)));
+            for (let k = 1; k <= n; k++) push(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, kind, false);
+        };
+        const strokes = fig.strokes.map((poly) => poly.map(([x, y]) => [x * dw, y * dh]));
+        strokes.forEach((poly, si) => {
+            if (si === 0) push(poly[0][0], poly[0][1], 'jump', true);
+            else seg([last.x, last.y], poly[0], 'jump');
+            for (let i = 1; i < poly.length; i++) {
+                seg(poly[i - 1], poly[i], 'stroke');
+                // sharp direction change → corner
+                if (i < poly.length - 1) {
+                    const ax = poly[i][0] - poly[i - 1][0], ay = poly[i][1] - poly[i - 1][1];
+                    const bx = poly[i + 1][0] - poly[i][0], by = poly[i + 1][1] - poly[i][1];
+                    const cos = (ax * bx + ay * by) / ((Math.hypot(ax, ay) * Math.hypot(bx, by)) || 1);
+                    if (cos < 0.5) last.corner = true;
+                } else last.corner = true;
             }
+        });
+        // retrace back to the start of the figure
+        const p0 = strokes[0][0];
+        seg([last.x, last.y], p0, 'jump');
+        const len = s;
+        // Lissajous "source" position for each point (intro morph): the same
+        // beam time through a sine pair X=sin(a·u+δ), Y=sin(b·u).
+        const [a, b, d] = fig.liss;
+        for (const p of pts) {
+            const u = (p.s / len) * Math.PI * 2;
+            p.lx = (fig.cx + fig.ax * Math.sin(a * u + d)) * dw;
+            p.ly = (fig.cy + fig.ay * Math.sin(b * u)) * dh;
         }
-        return { pts: out, len: s };
+        return { pts, len };
+    }
+
+    // Perf: once a word has settled, its glowing figure never changes shape,
+    // only drifts by a pixel or so. So it's rendered once (shadowBlur is the
+    // expensive bit) and stamped each frame with drawImage at the drift offset.
+    let caches = [];
+    function buildCaches() {
+        caches = traces.map((tr) => {
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const g = c.getContext('2d');
+            g.globalCompositeOperation = 'lighter';
+            strokeFigure(tr, 1, 0, 0, 0, 1, g);
+            return c;
+        });
     }
 
     function layout() {
         const r = screen.getBoundingClientRect();
         if (!r.width) return false;
-        // ~2 css px per phosphor pixel; a touch finer on small screens so the
-        // letters keep enough pixels to read.
         PX = r.width < 330 ? 1.5 : 2;
         W = Math.max(60, Math.round(r.width / PX));
         H = Math.max(48, Math.round(r.height / PX));
         canvas.width = W; canvas.height = H;
         dw = W / DIV_X; dh = H / DIV_Y;
-        traces = CHANNELS.map((ch) => ({ ch, ...sample(buildTrace(ch)) }));
+        traces = CHANNELS.map((ch) => {
+            const fig = buildFigure(ch);
+            fig.liss = ch.liss;
+            return { ch, ...sample(fig) };
+        });
         bg = drawBackground();
+        buildCaches();
         return true;
     }
 
@@ -154,7 +168,6 @@
         grad.addColorStop(1, '#06050d');
         g.fillStyle = grad;
         g.fillRect(0, 0, W, H);
-        // dotted major grid
         g.fillStyle = 'rgba(160, 170, 230, 0.20)';
         for (let i = 1; i < DIV_X; i++) {
             const x = Math.round(i * dw);
@@ -164,7 +177,7 @@
             const y = Math.round(j * dh);
             for (let x = 0; x < W; x += 3) g.fillRect(x, y, 1, 1);
         }
-        // center axes with minor ticks every 1/5 division
+        // center axes (the X-Y origin) with minor ticks every 1/5 division
         g.fillStyle = 'rgba(175, 185, 240, 0.38)';
         const cx = Math.round(W / 2), cy = Math.round(H / 2);
         for (let k = 0; k <= DIV_X * 5; k++) {
@@ -175,7 +188,6 @@
             const y = Math.round(k * dh / 5);
             g.fillRect(cx - (k % 5 ? 1 : 2), y, k % 5 ? 3 : 5, 1);
         }
-        // edge ticks
         for (let k = 0; k <= DIV_X * 5; k++) {
             const x = Math.round(k * dw / 5);
             g.fillRect(x, 0, 1, k % 5 ? 1 : 2); g.fillRect(x, H - (k % 5 ? 1 : 2), 1, 2);
@@ -190,61 +202,66 @@
     // ---------------- rendering ----------------
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
     const hot = (c) => [Math.round(c[0] + (255 - c[0]) * 0.55), Math.round(c[1] + (255 - c[1]) * 0.55), Math.round(c[2] + (255 - c[2]) * 0.55)];
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
-    // Smooth-ish noise for the baselines: a few summed sines whose phases
-    // drift every frame, plus a pinch of per-pixel fuzz.
-    let phase = 0;
-    const noise = (x, i, live) => {
-        if (!live) return 0.35 * Math.sin(x * 0.9) + 0.25 * Math.sin(x * 2.3 + 1);
-        return 0.45 * Math.sin(x * 0.9 + phase * 3.1 + i) +
-            0.3 * Math.sin(x * 2.3 - phase * 5.3 + i * 2) +
-            (Math.random() - 0.5) * 0.55;
+    // Position of point p for morph m (0 = Lissajous, 1 = word) plus a small
+    // per-channel signal drift (dx, dy) and a hint of 60 Hz ripple.
+    const pos = (p, m, dx, dy, rip) => {
+        const x = p.lx + (p.x - p.lx) * m + dx;
+        const y = p.ly + (p.y - p.ly) * m + dy + rip * Math.sin(p.s * 0.21);
+        return [x, y];
     };
 
-    function strokeTrace(tr, upto, live, jx, jy) {
-        const pts = tr.pts;
-        ctx.beginPath();
-        let pen = false;
-        for (let i = 0; i < pts.length; i++) {
-            const p = pts[i];
-            if (p.s > upto) break;
-            const y = p.y + (p.noisy ? noise(p.x, tr.ch.base, live) : jy);
-            const x = p.x + (p.noisy ? 0 : jx);
-            if (!p.draw || !pen) { ctx.moveTo(x, y); pen = true; if (!p.draw) continue; }
-            ctx.lineTo(x, y);
+    function strokeFigure(tr, m, dx, dy, rip, bright, g = ctx) {
+        const ctx = g;
+        const pts = tr.pts, c = tr.ch.color;
+        const strokes = new Path2D(), jumps = new Path2D(), corners = [];
+        let prev = null;
+        for (const p of pts) {
+            const [x, y] = pos(p, m, dx, dy, rip);
+            // While morphing everything is one continuous beam; once settled
+            // the jumps are the faint, fast slews between strokes.
+            const kind = m < 0.98 ? 'stroke' : p.kind;
+            if (prev) {
+                const path = kind === 'jump' ? jumps : strokes;
+                path.moveTo(prev[0], prev[1]); path.lineTo(x, y);
+            }
+            if (p.corner && m > 0.98) corners.push([x, y]);
+            prev = [x, y];
         }
-        const c = tr.ch.color;
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        // glow, body, hot core
+        // the unblanked slews: dim, thin
+        ctx.strokeStyle = rgba(c, 0.13 * bright); ctx.lineWidth = 0.8; ctx.stroke(jumps);
+        // the figure: glow, body, hot core
         ctx.shadowColor = rgba(c, 0.9);
         ctx.shadowBlur = 5;
-        ctx.strokeStyle = rgba(c, 0.32); ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.strokeStyle = rgba(c, 0.32 * bright); ctx.lineWidth = 3.2; ctx.stroke(strokes);
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = rgba(c, 0.95); ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.strokeStyle = rgba(hot(c), 0.85); ctx.lineWidth = 0.7; ctx.stroke();
+        ctx.strokeStyle = rgba(c, 0.95 * bright); ctx.lineWidth = 1.6; ctx.stroke(strokes);
+        ctx.strokeStyle = rgba(hot(c), 0.85 * bright); ctx.lineWidth = 0.7; ctx.stroke(strokes);
+        // dwell spots where the beam turns
+        ctx.fillStyle = rgba(hot(c), 0.55 * bright);
+        for (const [x, y] of corners) ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
     }
 
-    // The bright, decaying comet just behind the beam head.
-    function drawBeam(tr, head, live) {
+    // The beam head racing around the figure, with a short phosphor trail.
+    function drawBeam(tr, head, m, dx, dy, rip) {
         const pts = tr.pts, c = tr.ch.color, h = hot(c);
-        const TRAIL = Math.min(tr.len * 0.16, 60);
+        const TRAIL = Math.min(tr.len * 0.12, 46);
         let lo = 0, hi = pts.length - 1;
-        while (lo < hi) { const m = (lo + hi) >> 1; if (pts[m].s < head) lo = m + 1; else hi = m; }
-        const end = lo;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (pts[mid].s < head) lo = mid + 1; else hi = mid; }
         let headPt = null;
         ctx.lineCap = 'round';
-        for (let i = end; i > 0; i--) {
+        for (let i = lo; i > 0; i--) {
             const p = pts[i], q = pts[i - 1];
             const age = head - p.s;
             if (age > TRAIL) break;
-            if (!p.draw) continue;
+            const [px, py] = pos(p, m, dx, dy, rip), [qx, qy] = pos(q, m, dx, dy, rip);
+            if (!headPt) headPt = [px, py];
             const k = 1 - age / TRAIL;
-            const py = p.y + (p.noisy ? noise(p.x, tr.ch.base, live) : 0);
-            const qy = q.y + (q.noisy ? noise(q.x, tr.ch.base, live) : 0);
-            if (!headPt) headPt = [p.x, py];
-            ctx.strokeStyle = rgba(h, 0.75 * k * k);
+            ctx.strokeStyle = rgba(h, (p.kind === 'jump' && m > 0.98 ? 0.3 : 0.8) * k * k);
             ctx.lineWidth = 1 + 1.6 * k;
-            ctx.beginPath(); ctx.moveTo(q.x, qy); ctx.lineTo(p.x, py); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(px, py); ctx.stroke();
         }
         if (headPt) {
             const r = 7;
@@ -257,46 +274,48 @@
         }
     }
 
-    const INTRO = 1.7;      // seconds for each channel's first write-on
-    const STAGGER = 0.45;   // CH2/CH3 start a beat after CH1, so it reads in order
-    const SWEEP = 3.2;      // seconds per sweep after the intro
-    let t0 = 0, raf = 0, visible = true, introDone = false;
+    const LISS = 0.9;     // seconds showing the raw Lissajous figure
+    const MORPH = 1.3;    // seconds morphing into the word
+    const STAGGER = 0.35; // XY2/XY3 lock on a beat after XY1
+    const LAP = 1.6;      // seconds for the visible beam to lap a word
+    let t0 = 0, raf = 0, visible = true, settled = false;
 
     function frame(now, live) {
-        const t = live ? (now - t0) / 1000 : 1e6;
-        phase = t;
+        const t = live ? (now - t0) / 1000 : 0;
         ctx.globalCompositeOperation = 'source-over';
         ctx.shadowBlur = 0;
         ctx.drawImage(bg, 0, 0);
         ctx.globalCompositeOperation = 'lighter';
-        let allIn = true;
+        let allSettled = true;
         traces.forEach((tr, i) => {
             const local = t - i * STAGGER;
-            const k = Math.max(0, Math.min(1, local / INTRO));
-            if (k < 1) allIn = false;
-            const ease = 1 - Math.pow(1 - k, 1.6);
-            const upto = introDone || !live ? Infinity : tr.len * ease;
-            const jx = live ? (Math.random() - 0.5) * 0.35 : 0;
-            const jy = live ? (Math.random() - 0.5) * 0.35 : 0;
-            if (upto > 0) strokeTrace(tr, upto, live, jx, jy);
-            if (!live) return;
-            if (!introDone) { if (k > 0 && k < 1) drawBeam(tr, tr.len * ease, live); }
-            else {
-                const sweepT = ((t - INTRO - STAGGER * 2) / SWEEP) % 1;
-                drawBeam(tr, tr.len * (sweepT < 0 ? sweepT + 1 : sweepT), live);
-            }
+            const m = live && !settled ? ease(Math.max(0, Math.min(1, (local - LISS) / MORPH))) : 1;
+            if (m < 1) allSettled = false;
+            // slow drift of the X/Y inputs + a whisker of mains ripple + refresh flicker
+            const dx = live ? 0.35 * Math.sin(t * 0.7 + i * 2.1) + (Math.random() - 0.5) * 0.25 : 0;
+            const dy = live ? 0.3 * Math.sin(t * 0.53 + i * 1.3) + (Math.random() - 0.5) * 0.25 : 0;
+            const rip = live ? 0.18 : 0;
+            const bright = live ? 0.9 + 0.1 * Math.sin(t * 2 * Math.PI * 7.3 + i) : 1;
+            if (local < 0 && !settled && live) return; // this channel hasn't come on yet
+            if (m >= 1 && caches[i]) {
+                ctx.globalAlpha = bright;
+                ctx.drawImage(caches[i], Math.round(dx), Math.round(dy));
+                ctx.globalAlpha = 1;
+            } else strokeFigure(tr, m, dx, dy, rip, bright);
+            if (live) drawBeam(tr, ((local / LAP) % 1) * tr.len, m, dx, dy, rip);
         });
-        if (live && allIn && !introDone) introDone = true;
-        // scanlines
+        if (live && allSettled) settled = true;
         ctx.globalCompositeOperation = 'source-over';
         ctx.fillStyle = 'rgba(0,0,0,0.16)';
         for (let y = 1; y < H; y += 2) ctx.fillRect(0, y, W, 1);
     }
 
+    let lastDraw = 0;
     function loop(now) {
         raf = 0;
         if (!visible || still() || document.hidden) return;
-        frame(now, true);
+        const gap = window.__quality === 'low' ? 48 : 31;   // ~20fps on low quality, ~30 otherwise
+        if (!settled || now - lastDraw > gap) { frame(now, true); lastDraw = now; }
         raf = requestAnimationFrame(loop);
     }
 
@@ -305,6 +324,7 @@
         if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
     }
 
+    let rt = 0, lastSize = '';
     function init() {
         if (!layout()) return;
         const r = screen.getBoundingClientRect();
@@ -314,8 +334,6 @@
         if (still()) frame(0, false);
         kick();
     }
-
-    let rt = 0, lastSize = '';
     const onResize = () => {
         clearTimeout(rt);
         rt = setTimeout(() => {
@@ -332,7 +350,7 @@
         new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }).observe(root);
     }
     document.addEventListener('visibilitychange', kick);
-    window.addEventListener('motionchange', () => { if (!still()) { introDone = true; } kick(); });
+    window.addEventListener('motionchange', () => { if (!still()) settled = true; kick(); });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

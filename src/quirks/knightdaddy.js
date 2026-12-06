@@ -106,6 +106,8 @@ const CSS = `
 @container (max-width: 330px) { .kd-chg { display: none; } }
 `;
 
+import { cvs as sprCvs, outline as sprOutline } from './sprites.js';
+
 // 10x12 pixel knight: plumed helmet, visor slit.
 const KNIGHT = [
     '....pp....',
@@ -268,5 +270,36 @@ export default function create(root, opts) {
             if (ro) { ro.disconnect(); ro = null; }
         },
         session: SESSION,
+        // The card got smashed: the knight hops out, the three logo tiles
+        // tumble out, and a few gold "$" coins spill with them.
+        async escapees(rect) {
+            const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+            const imgs = await Promise.all(STOCKS.map((st) => loadImg(base + 'knightdaddy/' + st.logo)));
+            const u = Math.max(18, Math.min(40, rect.width * 0.075));       // logo tile size on the page
+            const out = [];
+            imgs.forEach((img, i) => {
+                if (!img) return;
+                // a pixel tile: the logo downsampled to 16px, with a dark frame
+                const c = sprCvs(18, 18), q = c.getContext('2d');
+                q.fillStyle = '#0b0a10'; q.fillRect(0, 0, 18, 18);
+                q.imageSmoothingEnabled = true; q.drawImage(img, 1, 1, 16, 16);
+                out.push({ frames: [c], fps: 0, w: u, h: u, x: rect.left + rect.width * (0.15 + 0.12 * i), y: rect.top + rect.height * (0.35 + 0.25 * i), kind: 'rigid' });
+            });
+            const kn = sprOutline(knightCanvas(), '#0b0a10');
+            out.push({ frames: [kn], fps: 0, w: u * 0.9, h: u * 0.9 * kn.height / kn.width, x: rect.right - rect.width * 0.12, y: rect.top + rect.height * 0.25, kind: 'hopper', facing: -1, hp: 3 });
+            // spinning coins: 4 frames (face, narrowing, edge, narrowing)
+            const coinW = [7, 5, 2, 5];
+            const coins = coinW.map((w, f) => {
+                const c = sprCvs(9, 9), q = c.getContext('2d');
+                const x0 = Math.floor((9 - w) / 2);
+                q.fillStyle = '#0b0a10'; q.fillRect(x0 - 1, 0, w + 2, 9);
+                q.fillStyle = '#ffb81c'; q.fillRect(x0, 1, w, 7);
+                q.fillStyle = '#ffe14d'; q.fillRect(x0, 1, Math.max(1, w - 1), 6);
+                if (f === 0) { q.fillStyle = '#b8780a'; q.fillRect(4, 2, 1, 5); q.fillRect(3, 3, 3, 1); q.fillRect(3, 5, 3, 1); }
+                return c;
+            });
+            for (let i = 0; i < 5; i++) out.push({ frames: coins, fps: 10, w: u * 0.5, h: u * 0.5, x: rect.left + rect.width * (0.3 + Math.random() * 0.5), y: rect.top + rect.height * (0.3 + Math.random() * 0.5), kind: 'rigid' });
+            return out;
+        },
     };
 }

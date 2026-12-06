@@ -5,6 +5,8 @@
 // LED blinks, and a local-AI scan sweeps the rig. Every pixel is drawn in code
 // on a 160×100 canvas; CSS scales it up with image-rendering: pixelated.
 
+import { cvs as sprCvs } from './sprites.js';
+
 const W = 160, H = 100, FLOOR = 94;
 
 const C = {
@@ -494,6 +496,45 @@ export default function create(root, opts = {}) {
         stop() {
             if (raf) cancelAnimationFrame(raf);
             raf = 0;
+        },
+        // The card got smashed: the rig comes apart and its parts tumble out
+        // (heatsink base, sensor plate with the ultrasonic eyes + PIR dome,
+        // the Pi, the camera, and the coiled cable). Each part is snapshotted
+        // from the same draw code, then the canvas is put back as it was.
+        escapees(rect) {
+            const keep = ctx.getImageData(0, 0, W, H);
+            const k = rect.width / W, ky = rect.height / H;
+            const snap = (name, pad = 2) => {
+                const P = PARTS[name];
+                ctx.clearRect(0, 0, W, H);
+                DRAW[name](P.x, P.y, true);
+                const x0 = P.x - pad, y0 = P.y - pad, w = P.w + pad * 2, h = P.h + pad * 2;
+                const c = sprCvs(w, h); c.getContext('2d').putImageData(ctx.getImageData(x0, y0, w, h), 0, 0);
+                return { c, x: P.x + P.w / 2, y: P.y + P.h + pad };
+            };
+            const out = [];
+            for (const name of ['base', 'plate', 'pi', 'cam']) {
+                const s = snap(name);
+                const d = { frames: [s.c], fps: 0, w: s.c.width * k, h: s.c.height * ky, x: rect.left + s.x * k, y: rect.top + s.y * ky, kind: 'rigid' };
+                // The camera can't be destroyed: once its box breaks it becomes a
+                // laser turret (src/escapees.js). lens/led are fractions of the
+                // sprite (the lens is drawn at +10,+10 and the LED at +5,+6 of the
+                // 22x23 part, plus the 2px snapshot pad).
+                if (name === 'cam') Object.assign(d, { turret: true, indestructible: true, lens: [12 / s.c.width, 12 / s.c.height], led: [7 / s.c.width, 8 / s.c.height] });
+                out.push(d);
+            }
+            // the black coiled cable, as its own little part
+            const wp = WIRE_PIX[0];
+            const xs = wp.map((p) => p[0]), ys = wp.map((p) => p[1]);
+            const x0 = Math.min(...xs) - 2, y0 = Math.min(...ys) - 2;
+            const cw = Math.max(...xs) - x0 + 3, ch = Math.max(...ys) - y0 + 3;
+            const cab = sprCvs(cw, ch), q = cab.getContext('2d');
+            for (const [x, y] of wp) { q.fillStyle = '#000'; q.fillRect(x - x0 - 1, y - y0 - 1, 4, 4); }
+            for (const [x, y] of wp) { q.fillStyle = WIRES[0].c; q.fillRect(x - x0, y - y0, 2, 2); }
+            for (const [x, y] of wp) { q.fillStyle = WIRES[0].hl; q.fillRect(x - x0, y - y0, 1, 1); }
+            out.push({ frames: [cab], fps: 0, w: cw * k, h: ch * ky, x: rect.left + (x0 + cw / 2) * k, y: rect.top + (y0 + ch) * ky, kind: 'rigid' });
+            ctx.putImageData(keep, 0, 0);
+            return out;
         },
     };
 }

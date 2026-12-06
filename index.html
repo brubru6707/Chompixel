@@ -10,8 +10,13 @@
       }
       document.documentElement.classList.add('js'); // enables scroll reveals (landing.js)
       // "Stop animations" switch (bottom right), remembered across visits.
+      // Color theme (red / purple / blue / orange), picked bottom right.
+      // Default is "mix" (all four dark tints); "purple" is the original look (no attribute).
+      try { var th = localStorage.getItem('theme') || 'mix'; if (/^(mix|red|blue|orange)$/.test(th)) document.documentElement.setAttribute('data-theme', th); } catch (e) { document.documentElement.setAttribute('data-theme', 'mix'); }
       try { if (localStorage.getItem('still') === '1') { document.documentElement.classList.add('still'); window.__motionStill = true; } } catch (e) {}
     </script>
+    <!-- Performance HUD: must load before anything starts an animation loop -->
+    <script src="src/perf-hud.js"></script>
     <title>Bruno Rodriguez-Mendez — Software Engineer</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Bruno Rodriguez-Mendez — Computer Engineering at Brown. Co-founder of Bloom, hackathon winner (HackPrinceton, SteelHacks), chip designer, and builder of Chompixel, a multiplayer pixel game that doubles as this portfolio.">
@@ -30,7 +35,8 @@
     <meta name="twitter:title" content="Bruno Rodriguez-Mendez — Software Engineer">
     <meta name="twitter:description" content="Computer Engineering @ Brown. From silicon to software, plus a multiplayer pixel game you can play as my portfolio.">
     <meta name="twitter:image" content="https://bruno-rodriguez-mendez.com/assets/subdomains/personal-website.png">
-    <link rel="icon" href="/assets/brubru.jpg" type="image/jpeg">
+    <link rel="icon" href="/assets/brubru-64.png" type="image/png" sizes="64x64">
+    <link rel="apple-touch-icon" href="/assets/brubru-180.png">
     <!-- PostHog — same project as the game (play.html). Landing events:
          'landing_play_click', 'landing_resume_click', 'landing_project_click'. -->
     <script>
@@ -72,7 +78,7 @@
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Bruno R-M</span>
         </a>
         <nav class="topnav" aria-label="Sections">
-            <a href="#work">Work</a>
+            <i class="anvil-home" aria-hidden="true"></i><a href="#work">Work</a>
             <a href="#experience">Experience</a>
             <a href="#about">About</a>
         </nav>
@@ -95,21 +101,16 @@
                          The h1 holds the real text for screen readers / search. -->
                     <h1 class="sr-only">Bruno Rodriguez-Mendez</h1>
                     <div class="scope" aria-hidden="true">
-                        <span class="scope-top"><span class="scope-run">Run</span><span class="scope-trig">Trig&#8217;d</span></span>
+                        <span class="scope-top"><span class="scope-run">Run</span><span class="scope-trig">X-Y</span></span>
                         <span class="scope-screen">
                             <canvas class="scope-canvas"></canvas>
                             <span class="scope-fallback">Bruno<br>Rodriguez-<br>Mendez</span>
-                            <span class="scope-gnd c1" style="top: 28.1%">1</span>
-                            <span class="scope-gnd c2" style="top: 60%">2</span>
-                            <span class="scope-gnd c3" style="top: 91.9%">3</span>
-                            <span class="scope-tpos" style="left: 5.5%">T</span>
-                            <span class="scope-tlvl" style="top: 19%"></span>
                         </span>
                         <span class="scope-bar">
-                            <span class="scope-ch c1">CH1 2.00V</span>
-                            <span class="scope-ch c2">CH2 1.00V</span>
-                            <span class="scope-ch c3">CH3 500mV</span>
-                            <span class="scope-tb">M 1.00ms</span>
+                            <span class="scope-ch c1">XY1 500mV</span>
+                            <span class="scope-ch c2">XY2 500mV</span>
+                            <span class="scope-ch c3">XY3 500mV</span>
+                            <span class="scope-tb">X-Y MODE</span>
                         </span>
                     </div>
                 </div>
@@ -169,7 +170,7 @@
 
         <!-- ===== Selected work ===== -->
         <section id="work" class="section reveal">
-            <h2 class="section-title"><span>01</span> Things I've built</h2>
+            <h2 class="section-title"><span>01</span> Things I've built<i class="anvil-home anvil-home-m" aria-hidden="true"></i></h2>
             <div class="filters" role="group" aria-label="Filter projects">
                 <button type="button" class="chip-btn on" data-filter="all">All</button>
                 <button type="button" class="chip-btn c-pink" data-filter="ai">AI / ML</button>
@@ -303,7 +304,7 @@
                         <div class="tl-head"><h3>Officer · <a href="https://brownopensilicon.org" target="_blank" rel="noopener">Brown Open Silicon</a></h3><span>Dec 2025 – Present</span></div>
                         <p>Built brownopensilicon.org with Next.js, Firebase and Blender. Led the club's first web-dev cohort and its Chipathon team.</p>
                     </div>
-                    <div class="leaf r c-cyan">
+                    <div class="leaf r c-cyan" data-escapee="drone">
                         <div class="tl-head"><h3>Quadrotor Researcher · Brown UTRA</h3><span>Dec 2025 – May 2026</span></div>
                         <div class="tl-row">
                         <img class="tl-img contain" src="assets/landing/utra-wake.webp" alt="3D isosurface of quadrotor downwash" loading="lazy" width="96" height="60">
@@ -394,9 +395,20 @@
         <a href="https://github.com/brubru6707/bruno-rodriguez-mendez" target="_blank" rel="noopener">Source on GitHub</a>
     </footer>
 
-    <button class="motion-toggle" type="button" aria-pressed="false" title="Stop all animations">
-        <span class="ico" aria-hidden="true"><i></i><i></i></span><span class="lbl">Stop animations</span>
-    </button>
+    <!-- Bottom-left: put everything back (the anvil's wreckage, the cat, ...). -->
+    <button class="site-reset" type="button" title="Reset everything" onclick="window.dispatchEvent(new Event('site:reset'))">&#8634; Reset</button>
+    <div class="corner-controls">
+        <div class="theme-picker" role="group" aria-label="Color theme">
+            <button type="button" data-theme="mix" aria-label="Mixed dark theme: red, blue, orange and purple" title="All four"></button>
+            <button type="button" data-theme="red" style="--sw:#d8263a" aria-label="Red theme" title="Red"></button>
+            <button type="button" data-theme="purple" style="--sw:#7a4dff" aria-label="Purple theme" title="Purple"></button>
+            <button type="button" data-theme="blue" style="--sw:#2f6bff" aria-label="Blue theme" title="Blue"></button>
+            <button type="button" data-theme="orange" style="--sw:#ff8a1f" aria-label="Orange theme" title="Orange"></button>
+        </div>
+        <button class="motion-toggle" type="button" aria-pressed="false" title="Stop all animations">
+            <span class="ico" aria-hidden="true"><i></i><i></i></span><span class="lbl">Stop animations</span>
+        </button>
+    </div>
 
     <!-- Phones: résumé + play pinned to the thumb zone -->
     <div class="mobile-dock">
@@ -407,5 +419,30 @@
     <script src="src/landing.js" defer></script>
     <script src="src/scope.js" defer></script>
     <script type="module" src="src/quirks/index.js"></script>
+    <!-- Loaded on first use (perf): escapees on the first shatter, the chomper on the first click of the photo. -->
+    <script type="module">
+      addEventListener('anvil:shatter', (ev) => {
+        import('./src/escapees.js').then(() => window.__escapees && window.__escapees.release(ev.detail && ev.detail.el)).catch((e) => console.warn('[escapees]', e));
+      }, { once: true });
+      const av = document.getElementById('avatar');
+      if (av) {
+        let clicks = [], mod = null;
+        const onClick = () => {
+          if (window.__motionStill || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (!mod) mod = import('./src/chomper.js').catch((e) => console.warn('[chomper]', e));
+          const t = performance.now(); clicks = clicks.filter((c) => t - c < 700); clicks.push(t);
+          if (clicks.length >= 3) {
+            av.removeEventListener('click', onClick);  // from here on chomper.js handles clicks itself
+            mod.then(() => window.__chomper && window.__chomper.wake());
+          }
+        };
+        av.addEventListener('click', onClick);
+      }
+    </script>
+    <script src="src/cat2d.js" defer></script>
+    <script type="module">addEventListener('load', () => { const go = () => import('./src/anvil.js').catch((e) => console.warn('[anvil]', e)); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300); });</script>
+    <script type="module">addEventListener('load', () => { const go = () => import('./src/lava.js').catch((e) => console.warn('[lava]', e)); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 500); });</script>
+    <!-- Cars: the garage on the Rivian/VW leaf. Loads when that leaf nears the viewport (or on idle after load). -->
+    <script type="module">{ let done = false; const go = () => { if (done) return; done = true; import('./src/cars.js').catch((e) => console.warn('[cars]', e)); }; const leaf = [...document.querySelectorAll('.leaf')].find((l) => /Rivian/.test(l.textContent)); if (leaf && 'IntersectionObserver' in window) { const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '700px 0px' }); io.observe(leaf); } addEventListener('load', () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 4000 }) : go()), 3000)); }</script>
 </body>
 </html>

@@ -19,6 +19,8 @@ const CSS = `
   font-size:8px; line-height:1; color:#fff; text-shadow:2px 2px 0 #000; }
 `;
 
+import { crop as sprCrop } from './sprites.js';
+
 const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
 // A white silhouette of each sprite, for hit flashes.
@@ -237,6 +239,29 @@ export default function create(root, opts = {}) {
             running = false;
             gen++;
             cancelAnimationFrame(raf);
+        },
+        // The card got smashed: this round's biome monsters and the player
+        // slip out as walkers (critters hop), using the biome's tinted sprites.
+        async escapees(rect) {
+            const s = await shared;
+            const k = last || KEYS[Math.floor(Math.random() * KEYS.length)];
+            const b = await getBiome(k);
+            const sx = rect.width / VW, sy = rect.height / VH;
+            const at = (x, y) => ({ x: rect.left + (x + 8) * sx, y: rect.top + (y + 16) * sy });
+            const live = B && B.key === k && player && ents.length;
+            const mobs = live ? ents.filter((e) => !e.dead).map((e) => ({ x: e.x, y: e.y, idx: e.idx, critter: e.critter, face: e.face }))
+                : Array.from({ length: 5 }, (_, i) => {
+                    const critter = i >= 4;
+                    return { x: rnd(16, VW - 32), y: rnd(40, VH - 32), critter,
+                        idx: critter ? b.enemies + Math.floor(Math.random() * b.critters) : Math.floor(Math.random() * b.enemies),
+                        face: Math.random() < 0.5 ? 1 : -1 };
+                });
+            const p = live ? player : { x: rnd(120, 190), y: rnd(60, 150), face: 1 };
+            const sprite = (img, sxx) => sprCrop(img, sxx, 0, 16, 16);
+            const out = mobs.map((m) => ({ frames: [sprite(b.mobs, m.idx * 16)], fps: 0, w: 16 * sx, h: 16 * sy,
+                ...at(m.x, m.y), kind: m.critter ? 'hopper' : 'walker', facing: m.face }));
+            if (s.player) out.push({ frames: [sprite(s.player, 0)], fps: 0, w: 16 * sx, h: 16 * sy, ...at(p.x, p.y), kind: 'walker', facing: p.face, friendly: true });
+            return out;
         },
     };
 }
